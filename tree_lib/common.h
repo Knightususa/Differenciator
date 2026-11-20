@@ -6,9 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <iostream>
+
 #include "./colors.h"
 
-#define $(variable, typeInprintf) printf("\n" #variable " = <%" #typeInprintf ">\n", variable)
+#define $(...) (std::cout << #__VA_ARGS__ << " = " << (__VA_ARGS__) << std::endl, (__VA_ARGS__)) 
 
 #ifdef ON_DEBUG
 #define yaissert(usl)                                                                                                  \

@@ -61,7 +61,6 @@ Tree_t *ReadNodeFromFile(Tree_t *parent, char **stringText)
     if(*stringText[0] == '(')
     {
         *stringText += 1;
-        printf("%s\n\n", *stringText);
 
         Tree_t *tree = CreateTree(NULL);
         tree->parent = parent;
