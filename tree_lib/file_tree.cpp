@@ -5,9 +5,7 @@ void WriteTreeToFile(char *file_name, const Tree_t *tree)
     char mode[] = "w";
     FILE *pfile = safe_fopen(file_name, mode);
 
-    fprintf(pfile, "(");
     WriteNodeToFile(pfile, tree);
-    fprintf(pfile, ")");
     fclose(pfile);
 }
 
@@ -15,19 +13,17 @@ void WriteNodeToFile(FILE *pfile, const Tree_t *tree)
 {
     yaissert(pfile);
     yaissert(tree);
-
-    fprintf(pfile, "%s", tree->value);
-    if(tree->left == NULL && tree->right == NULL)
-        return;
-
     fprintf(pfile, "(");
-    if(tree->left != NULL)
+
+    bool b1 = tree->left == NULL && tree->right == NULL;
+
+    if(!b1)
         WriteNodeToFile(pfile, tree->left);
-    fprintf(pfile, ")");
-
-    fprintf(pfile, "(");
-    if(tree->right != NULL)
+    if(tree->value != NULL)
+        fprintf(pfile, "%s", tree->value);
+    if(!b1)
         WriteNodeToFile(pfile, tree->right);
+            
     fprintf(pfile, ")");
 }
 
@@ -61,42 +57,52 @@ Tree_t *ReadTreeFromFile(char *file_name)
 Tree_t *ReadNodeFromFile(Tree_t *parent, char **stringText)
 {
     yaissert(stringText);
-    printf("%s\n", *stringText);
+
     if(*stringText[0] == '(')
     {
         *stringText += 1;
         printf("%s\n\n", *stringText);
-        char *text = (char *)safe_calloc(str_max_len, sizeof(char));
-        int nscan = 0;
-        sscanf((*stringText), "%[^()\r]%n", text, &nscan);
 
-        Tree_t *tree;
-        if(nscan > 0)
+        Tree_t *tree = CreateTree(NULL);
+        tree->parent = parent;
+
+        Tree_t *left = ReadNodeFromFile(tree, stringText);
+        if(*stringText[0] == ')')
         {
-            tree = CreateTree(text);
-            if(parent != NULL)
-                tree->parent = parent;
+            *stringText += 1;
+            free(tree);
+            return left;
         }
-        else
-            return NULL;
+        
+        tree->value = ReadStrInBrk(stringText);
 
-        *stringText += nscan;
-
-        Tree_t *left  = ReadNodeFromFile(tree, stringText);
         Tree_t *right = ReadNodeFromFile(tree, stringText);
-
-        tree->left = left;
-        tree->right = right;
-        if(left != NULL)
-            left->parent = tree;
-
-        if(right != NULL)
-            right->parent = tree;
-
         *stringText += 1;
+
+        tree->right = right;
+        tree->left = left;
+
         return tree;
     }
     else
-        return NULL;
+    {
+        char *text_in_brk = ReadStrInBrk(stringText);
+        Tree_t *tree = CreateTree(text_in_brk);
+        tree->parent = parent;
+        return tree;
+    }
 }
 
+
+char *ReadStrInBrk(char **stringText)
+{
+    char *text = (char *)safe_calloc(str_max_len, sizeof(char));
+    int nscan = 0;
+    sscanf((*stringText), "%[^()\r]%n", text, &nscan);
+
+    if(nscan <= 0)
+        return NULL;
+
+    *stringText += nscan;
+    return text;
+}

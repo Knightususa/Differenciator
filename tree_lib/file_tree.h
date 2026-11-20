@@ -1,7 +1,9 @@
 #ifndef FILE_TREE_H
 #define FILE_TREE_H
 
-#include "./tree_lib/tree_func.h"
+#include <stdbool.h>
+
+#include "./tree_func.h"
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -14,6 +16,8 @@ void WriteNodeToFile(FILE *pfile, const Tree_t *tree);
 
 Tree_t *ReadTreeFromFile(char *file_name);
 Tree_t *ReadNodeFromFile(Tree_t *parent, char **stringText);
+
+char *ReadStrInBrk(char **stringText);
 
 #endif
 //end ifndef FILE_TREE_H

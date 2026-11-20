@@ -87,6 +87,7 @@ Ret_err DeleteSheet(Tree_t *tree, Child_side child_side)
 Ret_err DeleteNode(Tree_t *node)
 {
     yaissert(node);
+    
     if(node->left != NULL || node->right != NULL)
     {
         printf(_RED "Cant delete parent(((\n" _RESET);
@@ -95,5 +96,22 @@ Ret_err DeleteNode(Tree_t *node)
 
     free(node->value);
     free(node);
+    return noErr;
+}
+
+
+Ret_err DeleteNodeAsRoot(Tree_t *node)
+{
+    yaissert(node);
+
+    if(node->left != NULL)
+        DeleteNodeAsRoot(node->left);
+
+    if(node->right != NULL)
+        DeleteNodeAsRoot(node->right);
+
+    free(node->value);
+    free(node->left);
+    free(node->right);
     return noErr;
 }

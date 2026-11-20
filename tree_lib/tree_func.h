@@ -30,6 +30,7 @@ Tree_t *CreateTree(Tree_elem_t value);
 Ret_err AddNode(Tree_t *tree, Child_side child_side, Tree_elem_t value);
 Ret_err DeleteSheet(Tree_t *tree, Child_side child_side);
 Ret_err DeleteNode(Tree_t *node);
+Ret_err DeleteNodeAsRoot(Tree_t *node);
 
 #endif
 
