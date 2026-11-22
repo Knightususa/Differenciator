@@ -35,7 +35,7 @@
 void *safe_calloc(size_t count, size_t size);
 void *safe_malloc(size_t size);
 void  safe_free(void *pointer, size_t size);
-FILE *safe_fopen(char *fileName, char *mode);
+FILE *safe_fopen(const char *fileName, const char *mode);
 size_t safe_fread(void *stringText, size_t elemSize, size_t fileSize, FILE *pFile);
 
 

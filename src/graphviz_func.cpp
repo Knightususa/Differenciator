@@ -68,8 +68,15 @@ void WriteNodes(FILE *file, const Tree_math_t *tree)
             break;
 
         case var:
-            fprintf(file, "\t%lli [label = \"{<type> VAR | <value> %c}\", color = \"#78e426\"]\n", (long long int)tree, 'a' + tree->val.var);
+        {
+            double GOLDEN_DEG = 137.50776405003785;
+            double t = tree->val.var * GOLDEN_DEG * M_PI / 180.0;
+            uint32_t color = ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 0.0))) << 16)
+                            | ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 2.1))) <<  8)
+                            | ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 4.2))));
+            fprintf(file, "\t%lli [label = \"{<type> VAR | <value> %c}\", color = \"#ffffff\", fontcolor = \"#%06x\"]\n", (long long int)tree, 'a' + tree->val.var, color);
             break;
+        }
 
         case op:
         {

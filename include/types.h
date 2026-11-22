@@ -10,7 +10,9 @@
     X_MACRO(div, /)\
     X_MACRO(pow, ^)\
     X_MACRO(log, log)\
-    X_MACRO(ln, ln)
+    X_MACRO(ln, ln)\
+    X_MACRO(sin, sin)\
+    X_MACRO(cos, cos)
 
 #define STR(x) #x
 

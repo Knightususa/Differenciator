@@ -1,6 +1,7 @@
 #ifndef GRAPHVIZ_FUNC_H
 #define GRAPHVIZ_FUNC_H
 
+#include <math.h>
 #include "../tree_lib/tree_header.h"
 #include "./dif_tree.h"
 

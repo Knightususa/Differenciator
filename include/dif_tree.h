@@ -8,7 +8,9 @@
 
 #define _NUM(x) NewNode(num, Double_to_int((double)x), NULL, NULL)
 
-#define _LN(tree1)         Tree1ArgFunc(tree1, op_ln)
+#define  _LN(tree1)         Tree1ArgFunc(tree1, op_ln)
+#define _SIN(tree1)        Tree1ArgFunc(tree1, op_sin)
+#define _COS(tree1)        Tree1ArgFunc(tree1, op_cos)
 
 #define _ADD(tree1, tree2) Tree2ArgFunc(tree1, tree2, op_add)
 #define _MUL(tree1, tree2) Tree2ArgFunc(tree1, tree2, op_mul)
@@ -31,6 +33,10 @@ const char *GetTextFormOp(Operations operation);
 Tree_math_t *Read_MathTree_FromFile(char *file_name);
 Tree_math_t *ParserTree_to_MathTree(Tree_t *tree);
 void ParserTree_str(char *str, Value_types *type, Value_t *value);
+
+void WriteMathTreeToFile(char *file_name, Tree_math_t *tree);
+void WriteMathNodeToFile(FILE *pfile, Tree_math_t *tree);
+
 Tree_math_t *NewNode(Value_types type, uint64_t value, Tree_math_t *left, Tree_math_t *right);
 Tree_math_t *DiffTree(Tree_math_t *tree);
 Tree_math_t *CopyDifTree(Tree_math_t *tree);

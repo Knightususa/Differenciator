@@ -47,6 +47,10 @@ Tree_math_t *ParserTree_to_MathTree(Tree_t *tree)
 
 void ParserTree_str(char *str, Value_types *type, Value_t *value)
 {
+    yaissert(str);
+    yaissert(type);
+    yaissert(value);
+
     Operations operation;
     if(GetOpId(str, &operation))
     {
@@ -69,6 +73,9 @@ void ParserTree_str(char *str, Value_types *type, Value_t *value)
 
 bool GetOpId(char *str, Operations *operation)
 {
+    yaissert(str);
+    yaissert(operation);
+
     uint64_t hash = MakeHashOfStr(str);
     for(int i = 0; i < op_count; i++)
     {
@@ -83,21 +90,65 @@ bool GetOpId(char *str, Operations *operation)
 
 uint64_t MakeHashOfStr(const char *str)
 {
-    int len = 8;
-    int str_len = strlen(str);
+    yaissert(str);
+
+    size_t len = 8;
+    size_t str_len = strlen(str);
     if(str_len < 8)
         len = str_len;
     
     uint64_t hash = 0;
-    for(int i = 0; i < len; i++)
+    for(size_t i = 0; i < len; i++)
         hash |= (str[i] << i);
     // printf("str = %s\nhash = %lli\n", str, hash);
     return hash;
 }
 
-void WriteMathTreeToFile()
+void WriteMathTreeToFile(char *file_name, Tree_math_t *tree)
 {
+    yaissert(file_name);
+    yaissert(tree);
+    FILE *pfile = safe_fopen(file_name, "w");
 
+    WriteMathNodeToFile(pfile, tree);
+    fclose(pfile);
+}
+
+void WriteMathNodeToFile(FILE *pfile, Tree_math_t *tree)
+{
+    yaissert(pfile);
+    yaissert(tree);
+    fprintf(pfile, "(");
+
+    if(tree->left != NULL)
+        WriteMathNodeToFile(pfile, tree->left);
+
+    switch(tree->type)
+    {
+        case num:
+            fprintf(pfile, "%lg", tree->val.num);
+            break;
+
+        case var:
+            fprintf(pfile, "%c", 'a' + tree->val.var);
+            break;
+
+        case op:
+        {
+            const char *op_name = GetTextFormOp(tree->val.op);
+            fprintf(pfile, "%s", op_name);
+            break;
+        }
+
+        default:
+            printf("Invalid type <%i>\n", tree->type);
+            break;
+    }
+
+    if(tree->right != NULL)
+        WriteMathNodeToFile(pfile, tree->right);
+            
+    fprintf(pfile, ")");
 }
 
 const char *GetTextFormOp(Operations operation)
@@ -154,6 +205,9 @@ Tree_math_t *DiffTree(Tree_math_t *tree)
                 case op_mul:    return _ADD(_MUL(_DL, _CR), _MUL(_CL, _DR));
                 case op_div:    return _DIV(_SUB(_MUL(_DL, _CR), _MUL(_CL, _DR)), _POW(_CR, _NUM(2.0)));
                 case op_pow:    return _MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_CR, _DIV(_DL, _CL))));
+                case op_log:    return _CL;
+                case op_sin:    return _MUL(_COS(_CR), _DR);
+                case op_ln:     return _MUL(_DIV(_NUM(1.0), _CR), _DR);
                 default:
                     printf("Invalid operation %i\n", tree->val.op);
                     return NULL;

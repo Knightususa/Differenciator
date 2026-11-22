@@ -34,7 +34,7 @@ void safe_free(void *pointer, size_t size)
     pointer = NULL;
 }
 
-FILE *safe_fopen(char *fileName, char *mode)
+FILE *safe_fopen(const char *fileName, const char *mode)
 {
     yaiwarning (fileName != NULL, "Pointer to fileName is NULL");
     yaissert(fileName != NULL);

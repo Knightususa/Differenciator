@@ -15,13 +15,13 @@ void WriteNodeToFile(FILE *pfile, const Tree_t *tree)
     yaissert(tree);
     fprintf(pfile, "(");
 
-    bool b1 = tree->left == NULL && tree->right == NULL;
-
-    if(!b1)
+    if(tree->left != NULL)
         WriteNodeToFile(pfile, tree->left);
+
     if(tree->value != NULL)
         fprintf(pfile, "%s", tree->value);
-    if(!b1)
+
+    if(tree->right != NULL)
         WriteNodeToFile(pfile, tree->right);
             
     fprintf(pfile, ")");
@@ -65,27 +65,32 @@ Tree_t *ReadNodeFromFile(Tree_t *parent, char **stringText)
         Tree_t *tree = CreateTree(NULL);
         tree->parent = parent;
 
-        Tree_t *left = ReadNodeFromFile(tree, stringText);
-        if(*stringText[0] == ')')
+        if(*stringText[0] == '(')
         {
-            *stringText += 1;
-            free(tree);
-            return left;
+            Tree_t *left = ReadNodeFromFile(tree, stringText);
+            if(*stringText[0] == ')')
+            {
+                *stringText += 1;
+                free(tree);
+                return left;
+            }
+            tree->left = left;
         }
-        
         tree->value = ReadStrInBrk(stringText);
 
         Tree_t *right = ReadNodeFromFile(tree, stringText);
         *stringText += 1;
 
         tree->right = right;
-        tree->left = left;
 
         return tree;
     }
+
     else
     {
         char *text_in_brk = ReadStrInBrk(stringText);
+        if(text_in_brk == NULL)
+            return NULL;
         Tree_t *tree = CreateTree(text_in_brk);
         tree->parent = parent;
         return tree;
