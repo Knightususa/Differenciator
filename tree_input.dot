@@ -6,18 +6,14 @@ splines = line
 
 
 	node [fillcolor = "#78a5728b"]
-	2189304212576 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
-	2189304212816 [label = "{<type> VAR | <value> x}", color = "#ffffff", fontcolor = "#f86421"]
-	2189304213680 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
-	2189304213248 [label = "{<type> VAR | <value> z}", color = "#ffffff", fontcolor = "#7eed10"]
-	2189304213728 [label = "{<type> OP  | <value> ln}", color = "#18afeb"]
-	2189304213440 [label = "{<type> OP  | <value> sin}", color = "#18afeb"]
-	2189304213824 [label = "{<type> NUM | <value> 3}", color = "#a33030"]
+	2653566174208 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
+	2653566175120 [label = "{<type> VAR | <value> x}", color = "#ffffff", fontcolor = "#f86421"]
+	2653566175552 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
+	2653566174544 [label = "{<type> VAR | <value> z}", color = "#ffffff", fontcolor = "#7eed10"]
+	2653566175168 [label = "{<type> NUM | <value> 2}", color = "#a33030"]
 
-	2189304212576 -> 2189304212816
-	2189304212576 -> 2189304213680
-	2189304213680 -> 2189304213248
-	2189304213680 -> 2189304213728
-	2189304213728 -> 2189304213440
-	2189304213440 -> 2189304213824
+	2653566174208 -> 2653566175120
+	2653566174208 -> 2653566175552
+	2653566175552 -> 2653566174544
+	2653566175552 -> 2653566175168
 }

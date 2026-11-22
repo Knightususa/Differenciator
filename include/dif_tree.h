@@ -22,8 +22,8 @@
 
 #define _CL tree->left
 #define _CR tree->right
-#define _DL DiffTree(tree->left)
-#define _DR DiffTree(tree->right)
+#define _DL DiffTree_internal(tree->left)
+#define _DR DiffTree_internal(tree->right)
 
 uint64_t MakeHashOfStr(const char *str);
 uint64_t Double_to_int(double d);
@@ -39,9 +39,12 @@ void WriteMathNodeToFile(FILE *pfile, Tree_math_t *tree);
 
 Tree_math_t *NewNode(Value_types type, uint64_t value, Tree_math_t *left, Tree_math_t *right);
 Tree_math_t *DiffTree(Tree_math_t *tree);
-Tree_math_t *CopyDifTree(Tree_math_t *tree);
+Tree_math_t *DiffTree_internal(Tree_math_t *tree);
+Tree_math_t *CopyMathTree(Tree_math_t *tree);
 Tree_math_t *Tree1ArgFunc(Tree_math_t *tree1, Operations operation);
 Tree_math_t *Tree2ArgFunc(Tree_math_t *tree1, Tree_math_t *tree2, Operations operation);
+void DeleteMathNodeAsRoot(Tree_math_t *node);
+
 
 struct HashOp
 {
@@ -49,4 +52,4 @@ struct HashOp
     Operations op;
 };
 
-#endif 
+#endif

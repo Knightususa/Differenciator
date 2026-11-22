@@ -189,6 +189,16 @@ Tree_math_t *DiffTree(Tree_math_t *tree)
 {
     yaissert(tree);
 
+    Tree_math_t *tree_new = DiffTree_internal(tree);
+    DeleteMathNodeAsRoot(tree);
+
+    return tree_new;
+}
+
+Tree_math_t *DiffTree_internal(Tree_math_t *tree)
+{
+    yaissert(tree);
+
     switch(tree->type)
     {
         case num:
@@ -219,14 +229,14 @@ Tree_math_t *DiffTree(Tree_math_t *tree)
     }
 }
 
-Tree_math_t *CopyDifTree(Tree_math_t *tree)
+Tree_math_t *CopyMathTree(Tree_math_t *tree)
 {
     if(tree == NULL)
         return NULL;
 
     Tree_math_t *tree_copy = NewNode(tree->type, tree->val.raw, NULL, NULL);
-    Tree_math_t *left = CopyDifTree(tree->left);
-    Tree_math_t *right = CopyDifTree(tree->right);
+    Tree_math_t *left = CopyMathTree(tree->left);
+    Tree_math_t *right = CopyMathTree(tree->right);
     tree_copy->left = left;
     tree_copy->right = right;
     return tree_copy;
@@ -236,7 +246,7 @@ Tree_math_t *Tree1ArgFunc(Tree_math_t *tree1, Operations operation)
 {
     yaissert(tree1);
 
-    Tree_math_t *tree1_copy = CopyDifTree(tree1);
+    Tree_math_t *tree1_copy = CopyMathTree(tree1);
 
     Tree_math_t *tree = NewNode(op, operation, NULL, tree1_copy);
     return tree;
@@ -248,9 +258,22 @@ Tree_math_t *Tree2ArgFunc(Tree_math_t *tree1, Tree_math_t *tree2, Operations ope
     yaissert(tree1);
     yaissert(tree2);
 
-    Tree_math_t *tree1_copy = CopyDifTree(tree1);
-    Tree_math_t *tree2_copy = CopyDifTree(tree2);
+    Tree_math_t *tree1_copy = CopyMathTree(tree1);
+    Tree_math_t *tree2_copy = CopyMathTree(tree2);
 
     Tree_math_t *tree = NewNode(op, operation, tree1_copy, tree2_copy);
     return tree;
+}
+
+void DeleteMathNodeAsRoot(Tree_math_t *node)
+{
+    yaissert(node);
+
+    if(node->left != NULL)
+        DeleteMathNodeAsRoot(node->left);
+
+    if(node->right != NULL)
+        DeleteMathNodeAsRoot(node->right);
+
+    free(node);
 }

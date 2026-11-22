@@ -6,42 +6,22 @@ splines = line
 
 
 	node [fillcolor = "#78a5728b"]
-	2189304240544 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
-	2189304239056 [label = "{<type> NUM | <value> 1}", color = "#a33030"]
-	2189304240016 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
-	2189304239968 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
-	2189304239632 [label = "{<type> NUM | <value> 1}", color = "#a33030"]
-	2189304239680 [label = "{<type> OP  | <value> ln}", color = "#18afeb"]
-	2189304239776 [label = "{<type> OP  | <value> sin}", color = "#18afeb"]
-	2189304239248 [label = "{<type> NUM | <value> 3}", color = "#a33030"]
-	2189304239344 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
-	2189304239296 [label = "{<type> VAR | <value> z}", color = "#ffffff", fontcolor = "#7eed10"]
-	2189304239824 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
-	2189304239440 [label = "{<type> OP  | <value> div}", color = "#18afeb"]
-	2189304240064 [label = "{<type> NUM | <value> 1}", color = "#a33030"]
-	2189304239728 [label = "{<type> OP  | <value> sin}", color = "#18afeb"]
-	2189304240784 [label = "{<type> NUM | <value> 3}", color = "#a33030"]
-	2189304240592 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
-	2189304239392 [label = "{<type> OP  | <value> cos}", color = "#18afeb"]
-	2189304239104 [label = "{<type> NUM | <value> 3}", color = "#a33030"]
-	2189304240208 [label = "{<type> NUM | <value> 0}", color = "#a33030"]
+	2653566174832 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
+	2653566174304 [label = "{<type> NUM | <value> 1}", color = "#a33030"]
+	2653566175888 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
+	2653566174064 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
+	2653566174112 [label = "{<type> NUM | <value> 1}", color = "#a33030"]
+	2653566174880 [label = "{<type> NUM | <value> 2}", color = "#a33030"]
+	2653566174352 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
+	2653566174160 [label = "{<type> VAR | <value> z}", color = "#ffffff", fontcolor = "#7eed10"]
+	2653566174400 [label = "{<type> NUM | <value> 0}", color = "#a33030"]
 
-	2189304240544 -> 2189304239056
-	2189304240544 -> 2189304240016
-	2189304240016 -> 2189304239968
-	2189304240016 -> 2189304239344
-	2189304239968 -> 2189304239632
-	2189304239968 -> 2189304239680
-	2189304239680 -> 2189304239776
-	2189304239776 -> 2189304239248
-	2189304239344 -> 2189304239296
-	2189304239344 -> 2189304239824
-	2189304239824 -> 2189304239440
-	2189304239824 -> 2189304240592
-	2189304239440 -> 2189304240064
-	2189304239440 -> 2189304239728
-	2189304239728 -> 2189304240784
-	2189304240592 -> 2189304239392
-	2189304240592 -> 2189304240208
-	2189304239392 -> 2189304239104
+	2653566174832 -> 2653566174304
+	2653566174832 -> 2653566175888
+	2653566175888 -> 2653566174064
+	2653566175888 -> 2653566174352
+	2653566174064 -> 2653566174112
+	2653566174064 -> 2653566174880
+	2653566174352 -> 2653566174160
+	2653566174352 -> 2653566174400
 }

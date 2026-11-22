@@ -1,6 +1,4 @@
-#include "./tree_lib/tree_header.h"
-#include "./include/graphviz_func.h"
-#include "./include/dif_tree.h"
+#include "./include/headers.h"
 
 int main()
 {
@@ -18,4 +16,12 @@ int main()
     Tree_math_t *tree_dif = DiffTree(tree_math);
     WriteMathTreeToFile(file_name2, tree_dif);
     MkDotFileTree(file_name3, tree_dif);
+
+
+    char file_simpl[] = "tree_dif_simpl.txt";
+    char file_simpl_dot[] = "tree_dif_simpl.dot";
+    Tree_math_t *tree_dif_simpl = SimplifyMathTree(tree_dif);
+    WriteMathTreeToFile(file_simpl, tree_dif_simpl);
+    MkDotFileTree(file_simpl_dot, tree_dif_simpl);
+
 }
