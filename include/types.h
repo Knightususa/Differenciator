@@ -3,6 +3,17 @@
 
 #include <stddef.h> 
 
+#define OP_LIST(X_MACRO)\
+    X_MACRO(add, +)\
+    X_MACRO(sub, -)\
+    X_MACRO(mul, *)\
+    X_MACRO(div, /)\
+    X_MACRO(pow, ^)\
+    X_MACRO(log, log)\
+    X_MACRO(ln, ln)
+
+#define STR(x) #x
+
 enum Value_types
 {
     num,
@@ -10,31 +21,30 @@ enum Value_types
     op
 };
 
+
 enum Operations
 {
-    op_add,
-    op_sub,
-    op_mul,
-    op_div,
-    op_pow,
-    op_log,
-    op_ln
+    #define X_MACRO(name, text_form) op_##name,
+    OP_LIST(X_MACRO)
+    #undef X_MACRO
+
+    op_count,
 };
 
 union Value_t
 {
-    size_t raw;
+    uint64_t raw;
     Operations op;
     int var;
     double num;
 };
 
-struct Tree_dif_t
+struct Tree_math_t
 {
     Value_types type;
     Value_t val;
-    Tree_dif_t *left;
-    Tree_dif_t *right;
+    Tree_math_t *left;
+    Tree_math_t *right;
 };
 
 #endif

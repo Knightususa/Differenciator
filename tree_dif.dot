@@ -1,0 +1,27 @@
+digraph G {
+splines = line
+	graph [bgcolor = "#5B8298"]
+	node [shape = record, fontname = "Consolas", style = "rounded, filled", height = 0.5, width = 1, color = "#86BBD8", fontcolor = "#E8F1F5", penwidth = 3]
+	edge [color = "#2F4858", fontcolor = "#2F4858", penwidth = 2, arrowsize = 0.6];
+
+
+	node [fillcolor = "#78a5728b"]
+	1570145004992 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
+	1570145005232 [label = "{<type> NUM | <value> 1}", color = "#a33030"]
+	1570145005616 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
+	1570145004608 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
+	1570145004656 [label = "{<type> NUM | <value> 1}", color = "#a33030"]
+	1570145004800 [label = "{<type> NUM | <value> 2}", color = "#a33030"]
+	1570145005664 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
+	1570145004752 [label = "{<type> VAR | <value> z}", color = "#78e426"]
+	1570145005280 [label = "{<type> NUM | <value> 0}", color = "#a33030"]
+
+	1570145004992 -> 1570145005232
+	1570145004992 -> 1570145005616
+	1570145005616 -> 1570145004608
+	1570145005616 -> 1570145005664
+	1570145004608 -> 1570145004656
+	1570145004608 -> 1570145004800
+	1570145005664 -> 1570145004752
+	1570145005664 -> 1570145005280
+}

@@ -1,12 +1,12 @@
 #ifndef DIF_TREE_H
 #define DIF_TREE_H
 
-
+#include <stdint.h>
 #include "./types.h"
 #include "../tree_lib/tree_header.h"
  
 
-#define _NUM(x) NewNode(num, x, NULL, NULL)
+#define _NUM(x) NewNode(num, Double_to_int((double)x), NULL, NULL)
 
 #define _LN(tree1)         Tree1ArgFunc(tree1, op_ln)
 
@@ -23,13 +23,24 @@
 #define _DL DiffTree(tree->left)
 #define _DR DiffTree(tree->right)
 
+uint64_t MakeHashOfStr(const char *str);
+uint64_t Double_to_int(double d);
+bool GetOpId(char *str, Operations *operation);
+const char *GetTextFormOp(Operations operation);
 
-Tree_dif_t *Read_DifTree_FromFile(char *file_name);
-Tree_dif_t *ParserTree_to_DifTree(Tree_t *tree);
-Tree_dif_t *NewNode(Value_types type, size_t value, Tree_dif_t *left, Tree_dif_t *right);
-Tree_dif_t *DiffTree(Tree_dif_t *tree);
-Tree_dif_t *CopyDifTree(Tree_dif_t *tree);
-Tree_dif_t *Tree1ArgFunc(Tree_dif_t *tree1, Operations operation);
-Tree_dif_t *Tree2ArgFunc(Tree_dif_t *tree1, Tree_dif_t *tree2, Operations operation);
+Tree_math_t *Read_MathTree_FromFile(char *file_name);
+Tree_math_t *ParserTree_to_MathTree(Tree_t *tree);
+void ParserTree_str(char *str, Value_types *type, Value_t *value);
+Tree_math_t *NewNode(Value_types type, uint64_t value, Tree_math_t *left, Tree_math_t *right);
+Tree_math_t *DiffTree(Tree_math_t *tree);
+Tree_math_t *CopyDifTree(Tree_math_t *tree);
+Tree_math_t *Tree1ArgFunc(Tree_math_t *tree1, Operations operation);
+Tree_math_t *Tree2ArgFunc(Tree_math_t *tree1, Tree_math_t *tree2, Operations operation);
+
+struct HashOp
+{
+    uint64_t hash;
+    Operations op;
+};
 
 #endif 

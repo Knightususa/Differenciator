@@ -1,6 +1,6 @@
 #include "../include/graphviz_func.h"
 
-void MkDotFileTree(char *file_name, const Tree_dif_t *tree)
+void MkDotFileTree(char *file_name, const Tree_math_t *tree)
 {
     yaissert(file_name != NULL);
     //TODO: CheckList
@@ -47,7 +47,7 @@ void WriteGraphSettings(FILE *file)
 
 }
 
-void WriteTree(FILE *file, const Tree_dif_t *tree)
+void WriteTree(FILE *file, const Tree_math_t *tree)
 {
     fprintf(file, "\n\tnode [fillcolor = \"#78a5728b\"]\n");
     WriteNodes(file, tree);
@@ -56,7 +56,7 @@ void WriteTree(FILE *file, const Tree_dif_t *tree)
     WriteTreeChain(file, tree);
 }
 
-void WriteNodes(FILE *file, const Tree_dif_t *tree)
+void WriteNodes(FILE *file, const Tree_math_t *tree)
 {
     if(tree == NULL)
         return;
@@ -64,17 +64,17 @@ void WriteNodes(FILE *file, const Tree_dif_t *tree)
     switch(tree->type)
     {
         case num:
-            fprintf(file, "\t%lli [label = \"{<type> NUM | <value> %lg}\"]\n", (long long int)tree, tree->val.num);
+            fprintf(file, "\t%lli [label = \"{<type> NUM | <value> %lg}\", color = \"#a33030\"]\n", (long long int)tree, tree->val.num);
             break;
 
         case var:
-            fprintf(file, "\t%lli [label = \"{<type> VAR | <value> %c}\"]\n", (long long int)tree, 'a' + tree->val.var);
+            fprintf(file, "\t%lli [label = \"{<type> VAR | <value> %c}\", color = \"#78e426\"]\n", (long long int)tree, 'a' + tree->val.var);
             break;
 
         case op:
         {
             const char *op_name = GetOpName(tree->val.op);
-            fprintf(file, "\t%lli [label = \"{<type> OP | <value> %s}\"]\n", (long long int)tree, op_name);
+            fprintf(file, "\t%lli [label = \"{<type> OP  | <value> %s}\", color = \"#18afeb\"]\n", (long long int)tree, op_name);
             break;
         }
 
@@ -85,30 +85,24 @@ void WriteNodes(FILE *file, const Tree_dif_t *tree)
     WriteNodes(file, tree->right);
 }
 
-const char *GetOpName(Operations op)
+const char *GetOpName(Operations operation)
 {
-    switch(op)
+    switch(operation)
     {
-        case op_add:
-            return "ADD";
-        case op_sub:
-            return "SUB";
-        case op_mul:
-            return "MUL";
-        case op_div:
-            return "DIV";
-        case op_pow:
-            return "POW";
-        case op_log:
-            return "LOG";
-        case op_ln:
-            return "LN";
+        #define X_MACRO(name, text_form)\
+        case op_##name:\
+            return STR(name);
+
+        OP_LIST(X_MACRO)
+        #undef X_MACRO
+
         default:
-            return "WRONG";
+            printf("Invalid operation %i\n", operation);
+            return NULL;
     }
 }
 
-void WriteTreeChain(FILE *file, const Tree_dif_t *tree)
+void WriteTreeChain(FILE *file, const Tree_math_t *tree)
 {
     if(tree == NULL || (tree->left == NULL && tree->right == NULL))
         return;
@@ -156,7 +150,7 @@ void MkHTMLFileList(char *htmlFileName, char *imageFileName)
         "<head>\n"
         "    <meta charset=\"UTF-8\">\n"
         "    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n"
-        "    <title>Tree_dif_t visualization</title>\n"
+        "    <title>Tree_math_t visualization</title>\n"
         "    <style>\n"
         "        body {\n"
         "            background-color: #5B8298;\n"
@@ -174,7 +168,7 @@ void MkHTMLFileList(char *htmlFileName, char *imageFileName)
         "    </style>\n"
         "</head>\n"
         "<body>\n"
-        "    <img src=\"%s\" alt=\"Tree_dif_t visualization\">\n"
+        "    <img src=\"%s\" alt=\"Tree_math_t visualization\">\n"
         "</body>\n"
         "</html>\n",
         imageFileName

@@ -1,81 +1,125 @@
 #include "../include/dif_tree.h"
 #include "../include/types.h"
 
-Tree_dif_t *Read_DifTree_FromFile(char *file_name)
+//----------------------------------------------------------
+#ifndef CREATE_TABLE_OF_HASHES
+#define CREATE_TABLE_OF_HASHES
+
+#define X_MACRO(name, text_form)\
+    {.hash = MakeHashOfStr(STR(text_form)), .op = op_##name},
+const HashOp HashesOp[op_count] = 
+{
+    OP_LIST(X_MACRO)
+};
+#undef X_MACRO
+
+#endif
+//----------------------------------------------------------
+
+Tree_math_t *Read_MathTree_FromFile(char *file_name)
 {
     yaissert(file_name);
 
     Tree_t *tree = ReadTreeFromFile(file_name);
-    Tree_dif_t *tree_dif = ParserTree_to_DifTree(tree);
+    Tree_math_t *tree_dif = ParserTree_to_MathTree(tree);
     return tree_dif;
 }
 
-Tree_dif_t *ParserTree_to_DifTree(Tree_t *tree)
+Tree_math_t *ParserTree_to_MathTree(Tree_t *tree)
 {
-    yaissert(tree);
+    if(tree == NULL)
+        return NULL;
 
     Value_types type;
     Value_t value;
     value.raw = 0;
-    char first_char = *(tree->value);
 
-    switch(first_char)
-    {
-        case '+':
-            value.op = op_add;
-            type = op;
-            break;
+    ParserTree_str(tree->value, &type, &value);
+    Tree_math_t *tree_dif = NewNode(type, value.raw, NULL, NULL);
 
-        case '-':
-            value.op = op_sub;
-            type = op;
-            break;
-            
-        case '*':
-            value.op = op_mul;
-            type = op;
-            break;
-            
-        case '/':
-            value.op = op_div;
-            type = op;
-            break;
-            
-        case '^':
-            value.op = op_pow;
-            type = op;
-            break;
-            
-        default:
-            if('0' <= first_char && first_char <= '9')
-            {
-                type = num;
-                value.num = atoi(tree->value);
-            }
-            else
-            {
-                type = var;
-                value.var = (first_char - 'a');
-            }
-    }
-    Tree_dif_t *tree_dif = NewNode(type, value.raw, NULL, NULL);
-
-    Tree_dif_t *left  = NULL;
-    Tree_dif_t *right = NULL;
-    if(tree->left != NULL)
-        left = ParserTree_to_DifTree(tree->left);
-
-    if(tree->right != NULL)
-        right = ParserTree_to_DifTree(tree->right);
+    Tree_math_t *left = ParserTree_to_MathTree(tree->left);
+    Tree_math_t *right = ParserTree_to_MathTree(tree->right);
         
     tree_dif->left = left;
     tree_dif->right = right;
     return tree_dif;
 }
 
-Tree_dif_t *NewNode(Value_types type, size_t value, Tree_dif_t *left, Tree_dif_t *right)
+void ParserTree_str(char *str, Value_types *type, Value_t *value)
 {
-    Tree_dif_t *tree = (Tree_dif_t *)safe_calloc(1, sizeof(Tree_dif_t));
+    Operations operation;
+    if(GetOpId(str, &operation))
+    {
+        *type = op;
+        value->op = operation;
+    }
+
+    else if('0' <= str[0] && str[0] <= '9')
+    {
+        *type = num;
+        value->num = atoi(str);
+    }
+    
+    else
+    {
+        *type = var;
+        value->var = (str[0] - 'a');
+    }
+}
+
+bool GetOpId(char *str, Operations *operation)
+{
+    uint64_t hash = MakeHashOfStr(str);
+    for(int i = 0; i < op_count; i++)
+    {
+        if(hash == HashesOp[i].hash)
+        {
+            *operation = HashesOp[i].op;
+            return true;
+        }
+    }
+    return false;
+}
+
+uint64_t MakeHashOfStr(const char *str)
+{
+    int len = 8;
+    int str_len = strlen(str);
+    if(str_len < 8)
+        len = str_len;
+    
+    uint64_t hash = 0;
+    for(int i = 0; i < len; i++)
+        hash |= (str[i] << i);
+    // printf("str = %s\nhash = %lli\n", str, hash);
+    return hash;
+}
+
+void WriteMathTreeToFile()
+{
+
+}
+
+const char *GetTextFormOp(Operations operation)
+{
+    switch(operation)
+    {
+        #define X_MACRO(name, text_form)\
+        case op_##name:\
+            return STR(text_form);
+
+        OP_LIST(X_MACRO)
+        #undef X_MACRO
+
+        default:
+            printf("Invalid operation %i\n", operation);
+            return NULL;
+    }
+}
+
+Tree_math_t *NewNode(Value_types type, uint64_t value, Tree_math_t *left, Tree_math_t *right)
+{
+    Tree_math_t *tree = (Tree_math_t *)safe_calloc(1, sizeof(Tree_math_t));
     tree->type = type;
     tree->val.raw = value;
     tree->left = left;
@@ -83,17 +127,24 @@ Tree_dif_t *NewNode(Value_types type, size_t value, Tree_dif_t *left, Tree_dif_t
     return tree;
 }
 
-Tree_dif_t *DiffTree(Tree_dif_t *tree)
+uint64_t Double_to_int(double d)
+{
+    uint64_t b;
+    memcpy(&b, &d, sizeof(b));
+    return b;
+}
+
+Tree_math_t *DiffTree(Tree_math_t *tree)
 {
     yaissert(tree);
 
     switch(tree->type)
     {
         case num:
-            return _NUM(0);
+            return _NUM(0.0);
 
         case var:
-            return _NUM(1);
+            return _NUM(1.0);
 
         case op:
             switch(tree->val.op)
@@ -101,47 +152,51 @@ Tree_dif_t *DiffTree(Tree_dif_t *tree)
                 case op_add:    return _ADD(_DL, _DR);
                 case op_sub:    return _SUB(_DL, _DR);
                 case op_mul:    return _ADD(_MUL(_DL, _CR), _MUL(_CL, _DR));
-                case op_div:    return _DIV(_SUB(_MUL(_DL, _CR), _MUL(_CL, _DR)), _POW(_CR, _NUM(2)));
+                case op_div:    return _DIV(_SUB(_MUL(_DL, _CR), _MUL(_CL, _DR)), _POW(_CR, _NUM(2.0)));
                 case op_pow:    return _MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_CR, _DIV(_DL, _CL))));
+                default:
+                    printf("Invalid operation %i\n", tree->val.op);
+                    return NULL;
             }
         
         default:
+            printf("Invalid type\n");
             return NULL;
     }
 }
 
-Tree_dif_t *CopyDifTree(Tree_dif_t *tree)
+Tree_math_t *CopyDifTree(Tree_math_t *tree)
 {
     if(tree == NULL)
         return NULL;
 
-    Tree_dif_t *tree_copy = NewNode(tree->type, tree->val.raw, NULL, NULL);
-    Tree_dif_t *left = CopyDifTree(tree->left);
-    Tree_dif_t *right = CopyDifTree(tree->right);
+    Tree_math_t *tree_copy = NewNode(tree->type, tree->val.raw, NULL, NULL);
+    Tree_math_t *left = CopyDifTree(tree->left);
+    Tree_math_t *right = CopyDifTree(tree->right);
     tree_copy->left = left;
     tree_copy->right = right;
     return tree_copy;
 }
 
-Tree_dif_t *Tree1ArgFunc(Tree_dif_t *tree1, Operations operation)
+Tree_math_t *Tree1ArgFunc(Tree_math_t *tree1, Operations operation)
 {
     yaissert(tree1);
 
-    Tree_dif_t *tree1_copy = CopyDifTree(tree1);
+    Tree_math_t *tree1_copy = CopyDifTree(tree1);
 
-    Tree_dif_t *tree = NewNode(op, operation, NULL, tree1_copy);
+    Tree_math_t *tree = NewNode(op, operation, NULL, tree1_copy);
     return tree;
 }
 
 
-Tree_dif_t *Tree2ArgFunc(Tree_dif_t *tree1, Tree_dif_t *tree2, Operations operation)
+Tree_math_t *Tree2ArgFunc(Tree_math_t *tree1, Tree_math_t *tree2, Operations operation)
 {
     yaissert(tree1);
     yaissert(tree2);
 
-    Tree_dif_t *tree1_copy = CopyDifTree(tree1);
-    Tree_dif_t *tree2_copy = CopyDifTree(tree2);
+    Tree_math_t *tree1_copy = CopyDifTree(tree1);
+    Tree_math_t *tree2_copy = CopyDifTree(tree2);
 
-    Tree_dif_t *tree = NewNode(op, operation, tree1_copy, tree2_copy);
+    Tree_math_t *tree = NewNode(op, operation, tree1_copy, tree2_copy);
     return tree;
 }
