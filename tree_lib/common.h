@@ -17,7 +17,7 @@
     if (!(usl))                                                                                                        \
     {                                                                                                                  \
         printf("Assertion failed: " #usl ", function %s, file %s:%i\n", __func__, __FILE_NAME__, __LINE__);            \
-        abort();                                                                                                       \
+        abort();                                                                                                 \
     }
 #else
 #define yaissert(usl)

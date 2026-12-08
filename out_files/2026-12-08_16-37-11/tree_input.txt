@@ -1,0 +1,31 @@
+digraph G {
+splines = line
+	graph [bgcolor = "#5B8298"]
+	node [shape = record, fontname = "Consolas", style = "rounded, filled", height = 0.5, width = 1, color = "#86BBD8", fontcolor = "#E8F1F5", penwidth = 3]
+	edge [color = "#2F4858", fontcolor = "#2F4858", penwidth = 2, arrowsize = 0.6];
+
+
+	node [fillcolor = "#78a5728b"]
+	2009497022224 [label = "{<type> OP  | <value> add}", color = "#18afeb"]
+	2009497021888 [label = "{<type> OP  | <value> div}", color = "#18afeb"]
+	2009497021024 [label = "{<type> OP  | <value> mul}", color = "#18afeb"]
+	2009497021600 [label = "{<type> OP  | <value> sin}", color = "#18afeb"]
+	2009497020928 [label = "{<type> VAR | <value> x}", color = "#ffffff", fontcolor = "#f86421"]
+	2009497020880 [label = "{<type> OP  | <value> cos}", color = "#18afeb"]
+	2009497021648 [label = "{<type> NUM | <value> 2}", color = "#a33030"]
+	2009497021120 [label = "{<type> OP  | <value> ln}", color = "#18afeb"]
+	2009497021936 [label = "{<type> NUM | <value> 5}", color = "#a33030"]
+	2009497022176 [label = "{<type> OP  | <value> log}", color = "#18afeb"]
+	2009497021168 [label = "{<type> NUM | <value> 3}", color = "#a33030"]
+
+	2009497022224 -> 2009497021888
+	2009497022224 -> 2009497022176
+	2009497021888 -> 2009497021024
+	2009497021888 -> 2009497021120
+	2009497021024 -> 2009497021600
+	2009497021024 -> 2009497020880
+	2009497021600 -> 2009497020928
+	2009497020880 -> 2009497021648
+	2009497021120 -> 2009497021936
+	2009497022176 -> 2009497021168
+}

@@ -1,5 +1,5 @@
-#ifndef DIF_TREE_H
-#define DIF_TREE_H
+#ifndef MATH_TREE_H
+#define MATH_TREE_H
 
 #include <stdint.h>
 #include "./types.h"
@@ -8,7 +8,7 @@
 
 #define _NUM(x) NewNode(num, Double_to_int((double)x), NULL, NULL)
 
-#define  _LN(tree1)         Tree1ArgFunc(tree1, op_ln)
+#define  _LN(tree1)        Tree1ArgFunc(tree1, op_ln)
 #define _SIN(tree1)        Tree1ArgFunc(tree1, op_sin)
 #define _COS(tree1)        Tree1ArgFunc(tree1, op_cos)
 

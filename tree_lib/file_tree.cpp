@@ -77,11 +77,12 @@ Tree_t *ReadNodeFromFile(Tree_t *parent, char **stringText)
             tree->left = left;
         }
         tree->value = ReadStrInBrk(stringText);
-
-        Tree_t *right = ReadNodeFromFile(tree, stringText);
+        
+        Tree_t *first = ReadNodeFromFile(tree, stringText);
+        
         *stringText += 1;
 
-        tree->right = right;
+        tree->right = first;
 
         return tree;
     }
@@ -96,7 +97,6 @@ Tree_t *ReadNodeFromFile(Tree_t *parent, char **stringText)
         return tree;
     }
 }
-
 
 char *ReadStrInBrk(char **stringText)
 {

@@ -43,27 +43,28 @@ Tree_math_t *SimplifyMathTree_internal(Tree_math_t *tree, bool *isEdit)
                 break;
             
             default:
-                printf("Invalid operation %i\n", tree->val.op);
+                printf("Invalid operation in Simplify %i\n", tree->val.op);
                 break;
         }
     }
-    tree->left  = SimplifyMathTree_internal(tree->left,  isEdit);
-    tree->right = SimplifyMathTree_internal(tree->right, isEdit);
+    _CL = SimplifyMathTree_internal(_CL,  isEdit);
+    _CR = SimplifyMathTree_internal(_CR, isEdit);
     return tree;
 }
 
 Tree_math_t *SimplifyAdd_Sub(Tree_math_t *tree, bool *isEdit)
 {
+    yaissert(isEdit);
     Tree_math_t *tree_new = NULL;
     if(L_0)
     {
-        tree_new = CopyMathTree(tree->right);
+        tree_new = CopyMathTree(_CR);
         *isEdit = true;
     }
 
     else if(R_0)
     {
-        tree_new = CopyMathTree(tree->left);
+        tree_new = CopyMathTree(_CL);
         *isEdit = true;
     }
 
@@ -88,17 +89,18 @@ Tree_math_t *SimplifyAdd_Sub(Tree_math_t *tree, bool *isEdit)
 
 Tree_math_t *SimplifyMul(Tree_math_t *tree, bool *isEdit)
 {
+    yaissert(isEdit);
     Tree_math_t *tree_new = NULL;
 
     if(L_1)
     {
-        tree_new = CopyMathTree(tree->right);
+        tree_new = CopyMathTree(_CR);
         *isEdit = true;
     }
 
     else if(R_1)
     {
-        tree_new = CopyMathTree(tree->left);
+        tree_new = CopyMathTree(_CL);
         *isEdit = true;
     }
     
@@ -123,16 +125,18 @@ Tree_math_t *SimplifyMul(Tree_math_t *tree, bool *isEdit)
 
 Tree_math_t *SimplifyDiv(Tree_math_t *tree, bool *isEdit)
 {
+    yaissert(isEdit);
+
     Tree_math_t *tree_new = NULL;
-    if(R_0)
+    if(L_0)
     {
-        tree_new = CopyMathTree(tree->left);
+        tree_new = _NUM(0);
         *isEdit = true;
     }
 
     else if(L_NUM && R_NUM && !R_0)
     {
-        tree_new = _NUM(tree->left->val.num * tree->right->val.num);
+        tree_new = _NUM(tree->left->val.num / tree->right->val.num);
         *isEdit = true;
     }
 

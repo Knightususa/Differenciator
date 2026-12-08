@@ -3,17 +3,18 @@
 
 #include <stddef.h> 
 
+  //X_MACRO(name,   text_form,  tex_form,     argc)
 #define OP_LIST(X_MACRO)\
-    X_MACRO(add, +)\
-    X_MACRO(sub, -)\
-    X_MACRO(mul, *)\
-    X_MACRO(div, /)\
-    X_MACRO(pow, ^)\
-    X_MACRO(log, log)\
-    X_MACRO(ln, ln)\
-    X_MACRO(sin, sin)\
-    X_MACRO(cos, cos)
-
+    X_MACRO(add,        +,          +,          2)\
+    X_MACRO(sub,        -,          -,          2)\
+    X_MACRO(mul,        *,          cdot,       2)\
+    X_MACRO(div,        /,          over,       2)\
+    X_MACRO(pow,        ^,          ^,          2)\
+    X_MACRO(log,        log,        log,        2)\
+    X_MACRO(ln,         ln,         ln,         1)\
+    X_MACRO(sin,        sin,        sin,        1)\
+    X_MACRO(cos,        cos,        cos,        1)
+//Edit array iskl / of latex
 #define STR(x) #x
 
 enum Value_types
@@ -26,7 +27,7 @@ enum Value_types
 
 enum Operations
 {
-    #define X_MACRO(name, text_form) op_##name,
+    #define X_MACRO(name, text_form, tex_form, argc) op_##name,
     OP_LIST(X_MACRO)
     #undef X_MACRO
 

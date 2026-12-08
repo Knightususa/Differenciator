@@ -3,7 +3,8 @@
 
 #include "../tree_lib/tree_header.h"
 #include "./graphviz_func.h"
-#include "./dif_tree.h"
+#include "./math_tree.h"
 #include "./simplify.h"
+#include "./latex_func.h"
 
 #endif

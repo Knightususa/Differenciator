@@ -2,7 +2,7 @@
 #define SIMPLIFY_H
 
 #include <cmath>
-#include "./dif_tree.h"
+#include "./math_tree.h"
 
 #define EPSILON 0.00001
 

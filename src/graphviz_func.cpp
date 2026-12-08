@@ -1,10 +1,9 @@
 #include "../include/graphviz_func.h"
 
-void MkDotFileTree(char *file_name, const Tree_math_t *tree)
+void MkDotFileMathTree(char *file_name, const Tree_math_t *tree)
 {
     yaissert(file_name != NULL);
-    //TODO: CheckList
-
+    
     char open_mode[] = "w";
     FILE *file = safe_fopen(file_name, open_mode);
 
@@ -12,7 +11,25 @@ void MkDotFileTree(char *file_name, const Tree_math_t *tree)
                     "splines = line\n");
 
     WriteGraphSettings(file);
-    WriteTree(file, tree);
+    WriteMathTree(file, tree);
+
+    fprintf(file, "}\n");
+
+    fclose(file);
+}
+
+void MkDotFileStrTree(char *file_name, const Tree_t *tree)
+{
+    yaissert(file_name != NULL);
+    
+    char open_mode[] = "w";
+    FILE *file = safe_fopen(file_name, open_mode);
+
+    fprintf(file,   "digraph G {\n"
+                    "splines = line\n");
+
+    WriteGraphSettings(file);
+    WriteStrTree(file, tree);
 
     fprintf(file, "}\n");
 
@@ -43,20 +60,27 @@ void WriteGraphSettings(FILE *file)
         "penwidth = 2, "
         "arrowsize = 0.6"
         "];\n\n");
-
-
 }
 
-void WriteTree(FILE *file, const Tree_math_t *tree)
+void WriteMathTree(FILE *file, const Tree_math_t *tree)
 {
     fprintf(file, "\n\tnode [fillcolor = \"#78a5728b\"]\n");
-    WriteNodes(file, tree);
+    WriteMathNodes(file, tree);
     fprintf(file, "\n");
     
-    WriteTreeChain(file, tree);
+    WriteMathTreeChain(file, tree);
 }
 
-void WriteNodes(FILE *file, const Tree_math_t *tree)
+void WriteStrTree(FILE *file, const Tree_t *tree)
+{
+    fprintf(file, "\n\tnode [fillcolor = \"#78a5728b\"]\n");
+    WriteStrNodes(file, tree);
+    fprintf(file, "\n");
+    
+    WriteStrTreeChain(file, tree);
+}
+
+void WriteMathNodes(FILE *file, const Tree_math_t *tree)
 {
     if(tree == NULL)
         return;
@@ -71,7 +95,7 @@ void WriteNodes(FILE *file, const Tree_math_t *tree)
         {
             double GOLDEN_DEG = 137.50776405003785;
             double t = tree->val.var * GOLDEN_DEG * M_PI / 180.0;
-            uint32_t color = ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 0.0))) << 16)
+            uint32_t color =  ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 0.0))) << 16)
                             | ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 2.1))) <<  8)
                             | ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 4.2))));
             fprintf(file, "\t%lli [label = \"{<type> VAR | <value> %c}\", color = \"#ffffff\", fontcolor = \"#%06x\"]\n", (long long int)tree, 'a' + tree->val.var, color);
@@ -88,15 +112,26 @@ void WriteNodes(FILE *file, const Tree_math_t *tree)
         default:
             break;
     }
-    WriteNodes(file, tree->left);
-    WriteNodes(file, tree->right);
+    WriteMathNodes(file, tree->left);
+    WriteMathNodes(file, tree->right);
+}
+
+void WriteStrNodes(FILE *file, const Tree_t *tree)
+{
+    if(tree == NULL)
+        return;
+        
+    fprintf(file, "\t%lli [label = \"%s\", color = \"#18afeb\"]\n", (long long int)tree, tree->value);
+    
+    WriteStrNodes(file, tree->left);
+    WriteStrNodes(file, tree->right);
 }
 
 const char *GetOpName(Operations operation)
 {
     switch(operation)
     {
-        #define X_MACRO(name, text_form)\
+        #define X_MACRO(name, text_form, tex_form, argc)\
         case op_##name:\
             return STR(name);
 
@@ -104,12 +139,12 @@ const char *GetOpName(Operations operation)
         #undef X_MACRO
 
         default:
-            printf("Invalid operation %i\n", operation);
+            printf("Invalid operation in GetOpName%i\n", operation);
             return NULL;
     }
 }
 
-void WriteTreeChain(FILE *file, const Tree_math_t *tree)
+void WriteMathTreeChain(FILE *file, const Tree_math_t *tree)
 {
     if(tree == NULL || (tree->left == NULL && tree->right == NULL))
         return;
@@ -120,8 +155,23 @@ void WriteTreeChain(FILE *file, const Tree_math_t *tree)
     if(tree->right != NULL)
         fprintf(file, "\t%lli -> %lli\n", (long long int)tree, (long long int)tree->right);
 
-    WriteTreeChain(file, tree->left);
-    WriteTreeChain(file, tree->right);
+    WriteMathTreeChain(file, tree->left);
+    WriteMathTreeChain(file, tree->right);
+}
+
+void WriteStrTreeChain(FILE *file, const Tree_t *tree)
+{
+    if(tree == NULL || (tree->left == NULL && tree->right == NULL))
+        return;
+
+    if(tree->left != NULL)
+        fprintf(file, "\t%lli -> %lli\n", (long long int)tree, (long long int)tree->left);
+
+    if(tree->right != NULL)
+        fprintf(file, "\t%lli -> %lli\n", (long long int)tree, (long long int)tree->right);
+
+    WriteStrTreeChain(file, tree->left);
+    WriteStrTreeChain(file, tree->right);
 }
 
 void CompileDotFile(char *inputFile, char *outputFile)

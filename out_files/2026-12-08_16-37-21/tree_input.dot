@@ -1,0 +1,31 @@
+digraph G {
+splines = line
+	graph [bgcolor = "#5B8298"]
+	node [shape = record, fontname = "Consolas", style = "rounded, filled", height = 0.5, width = 1, color = "#86BBD8", fontcolor = "#E8F1F5", penwidth = 3]
+	edge [color = "#2F4858", fontcolor = "#2F4858", penwidth = 2, arrowsize = 0.6];
+
+
+	node [fillcolor = "#78a5728b"]
+	2866149864608 [label = "+", color = "#18afeb"]
+	2866149865952 [label = "/", color = "#18afeb"]
+	2866149865136 [label = "*", color = "#18afeb"]
+	2866149865664 [label = "sin", color = "#18afeb"]
+	2866149866192 [label = "x", color = "#18afeb"]
+	2866149865712 [label = "cos", color = "#18afeb"]
+	2866149866000 [label = "2", color = "#18afeb"]
+	2866149864368 [label = "ln", color = "#18afeb"]
+	2866149866048 [label = "5", color = "#18afeb"]
+	2866149866096 [label = "log", color = "#18afeb"]
+	2866149985536 [label = "3", color = "#18afeb"]
+
+	2866149864608 -> 2866149865952
+	2866149864608 -> 2866149866096
+	2866149865952 -> 2866149865136
+	2866149865952 -> 2866149864368
+	2866149865136 -> 2866149865664
+	2866149865136 -> 2866149865712
+	2866149865664 -> 2866149866192
+	2866149865712 -> 2866149866000
+	2866149864368 -> 2866149866048
+	2866149866096 -> 2866149985536
+}

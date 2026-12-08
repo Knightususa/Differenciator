@@ -3,13 +3,21 @@
 
 #include <math.h>
 #include "../tree_lib/tree_header.h"
-#include "./dif_tree.h"
+#include "./math_tree.h"
 
-void MkDotFileTree(char *file_name, const Tree_math_t *tree);
+void MkDotFileMathTree(char *file_name, const Tree_math_t *tree);
+void MkDotFileStrTree(char *file_name, const Tree_t *tree);
 void WriteGraphSettings(FILE *file);
-void WriteTree(FILE *file, const Tree_math_t *tree);
-void WriteNodes(FILE *file, const Tree_math_t *tree);
-void WriteTreeChain(FILE *file, const Tree_math_t *tree);
+
+void WriteMathTree(FILE *file, const Tree_math_t *tree);
+void WriteMathNodes(FILE *file, const Tree_math_t *tree);
+void WriteMathTreeChain(FILE *file, const Tree_math_t *tree);
+
+void WriteStrTree(FILE *file, const Tree_t *tree);
+void WriteStrNodes(FILE *file, const Tree_t *tree);
+void WriteStrTreeChain(FILE *file, const Tree_t *tree);
+
+
 const char *GetOpName(Operations op);
 
 void CompileDotFile(char *inputFile, char *outputFile);

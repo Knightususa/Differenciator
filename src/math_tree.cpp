@@ -1,11 +1,11 @@
-#include "../include/dif_tree.h"
+#include "../include/math_tree.h"
 #include "../include/types.h"
 
 //----------------------------------------------------------
 #ifndef CREATE_TABLE_OF_HASHES
 #define CREATE_TABLE_OF_HASHES
 
-#define X_MACRO(name, text_form)\
+#define X_MACRO(name, text_form, tex_form, argc)\
     {.hash = MakeHashOfStr(STR(text_form)), .op = op_##name},
 const HashOp HashesOp[op_count] = 
 {
@@ -22,6 +22,7 @@ Tree_math_t *Read_MathTree_FromFile(char *file_name)
 
     Tree_t *tree = ReadTreeFromFile(file_name);
     Tree_math_t *tree_dif = ParserTree_to_MathTree(tree);
+    DeleteNodeAsRoot(tree);
     return tree_dif;
 }
 
@@ -155,7 +156,7 @@ const char *GetTextFormOp(Operations operation)
 {
     switch(operation)
     {
-        #define X_MACRO(name, text_form)\
+        #define X_MACRO(name, text_form, tex_form, argc)\
         case op_##name:\
             return STR(text_form);
 
@@ -198,6 +199,7 @@ Tree_math_t *DiffTree(Tree_math_t *tree)
 Tree_math_t *DiffTree_internal(Tree_math_t *tree)
 {
     yaissert(tree);
+    //ADD LOG FILE IF DONT HAVE ENOUGH ARG
 
     switch(tree->type)
     {
@@ -215,9 +217,10 @@ Tree_math_t *DiffTree_internal(Tree_math_t *tree)
                 case op_mul:    return _ADD(_MUL(_DL, _CR), _MUL(_CL, _DR));
                 case op_div:    return _DIV(_SUB(_MUL(_DL, _CR), _MUL(_CL, _DR)), _POW(_CR, _NUM(2.0)));
                 case op_pow:    return _MUL(_POW(_CL, _CR), _ADD(_MUL(_DR, _LN(_CL)), _MUL(_CR, _DIV(_DL, _CL))));
-                case op_log:    return _CL;
-                case op_sin:    return _MUL(_COS(_CR), _DR);
+                case op_log:    return _DIV(_DR, _MUL(_LN(_CL), _CR));
                 case op_ln:     return _MUL(_DIV(_NUM(1.0), _CR), _DR);
+                case op_sin:    return _MUL(_COS(_CR), _DR);
+                case op_cos:    return _MUL(_MUL(_SIN(_CR), _DR), _NUM(-1));
                 default:
                     printf("Invalid operation %i\n", tree->val.op);
                     return NULL;
