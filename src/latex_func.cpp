@@ -1,6 +1,6 @@
 #include "../include/latex_func.h"
 
-void MkTexFileTree(char *file_name, const Tree_math_t *tree)
+void MkTexFileTree(char *file_name, const Tree_math_t *tree, const char *title)
 {
     yaissert(file_name != NULL);
     FILE *file = safe_fopen(file_name, "w");
@@ -8,8 +8,11 @@ void MkTexFileTree(char *file_name, const Tree_math_t *tree)
                     "\\usepackage{amsmath, amssymb}\n"
                     "\\begin{document}\n");
 
+    if(title != NULL)
+        fprintf(file, "%s\n", title);
+    
     fprintf(file, "$");
-    WriteMathNodeToTexFile(file, tree); 
+    WriteMathNodeToTexFile(file, tree);
     fprintf(file, "$\n");
 
     fprintf(file, "\\end{document}\n");
@@ -84,7 +87,7 @@ void WriteOp(FILE *pfile, const Tree_math_t *tree, Operations oper, int argc)
     }
 }
 
-void CompileTexFile(const char *file_full_path, const char *out_dir_full_path)
+void CompileTexFile(const char *file_full_path, const char *out_dir_full_path, const char *out_logs_dir)
 {
     yaissert(file_full_path);
     yaissert(out_dir_full_path);
@@ -92,8 +95,8 @@ void CompileTexFile(const char *file_full_path, const char *out_dir_full_path)
     char command[512];
 
     int len = snprintf(command, sizeof(command),
-        "pdflatex -output-directory=%s "
-        "%s", out_dir_full_path, file_full_path);
+        "pdflatex -output-directory=%s -aux-directory=%s %s",
+        out_dir_full_path, out_logs_dir, file_full_path);
 
     if (len < 0 || (size_t)len >= sizeof(command))
         yaiwarning(0, "Invalid len of command");

@@ -53,60 +53,85 @@ Tree_t *ReadTreeFromFile(char *file_name)
 
     return tree;
 }
-
 Tree_t *ReadNodeFromFile(Tree_t *parent, char **stringText)
 {
     yaissert(stringText);
 
-    if(*stringText[0] == '(')
+    if (**stringText != '(')
+        return NULL;
+    *stringText += 1;
+
+    Tree_t *tree = CreateTree(NULL);
+    tree->parent = parent;
+
+    Tree_t *first  = NULL;
+    Tree_t *second = NULL;
+    bool value_seen = false;
+    bool value_before_first_child = false;
+
+    while (**stringText && **stringText != ')')
     {
-        *stringText += 1;
-
-        Tree_t *tree = CreateTree(NULL);
-        tree->parent = parent;
-
-        if(*stringText[0] == '(')
+        if (**stringText == '(')
         {
-            Tree_t *left = ReadNodeFromFile(tree, stringText);
-            if(*stringText[0] == ')')
+            Tree_t *child = ReadNodeFromFile(tree, stringText);
+            if (!first) 
             {
-                *stringText += 1;
-                free(tree);
-                return left;
-            }
-            tree->left = left;
+                first = child;
+                value_before_first_child = value_seen;
+            } 
+            else 
+                second = child;
         }
-        tree->value = ReadStrInBrk(stringText);
-        
-        Tree_t *first = ReadNodeFromFile(tree, stringText);
-        
+        else
+        {
+            char *val = ReadStrInBrk(stringText);
+            if (val) 
+            {
+                tree->value = val;
+                value_seen = true;
+            } 
+            else 
+                break;
+        }
+    }
+
+    if (**stringText == ')')
         *stringText += 1;
 
-        tree->right = first;
-
-        return tree;
-    }
-
-    else
+    if (second) 
     {
-        char *text_in_brk = ReadStrInBrk(stringText);
-        if(text_in_brk == NULL)
-            return NULL;
-        Tree_t *tree = CreateTree(text_in_brk);
-        tree->parent = parent;
-        return tree;
+        tree->left  = first;
+        tree->right = second;
+    } 
+    else if (first) 
+    {
+        if (value_before_first_child)
+            tree->right = first;
+        else
+            tree->left  = first;
     }
+
+    if (!tree->value && !tree->left && !tree->right) 
+    {
+        free(tree);
+        return NULL;
+    }
+    return tree;
 }
 
 char *ReadStrInBrk(char **stringText)
 {
-    char *text = (char *)safe_calloc(str_max_len, sizeof(char));
-    int nscan = 0;
-    sscanf((*stringText), "%[^()\r]%n", text, &nscan);
-
-    if(nscan <= 0)
+    yaissert(stringText);
+    if (**stringText == '(' || **stringText == ')' || **stringText == '\0')
         return NULL;
 
+    char *text = (char *)safe_calloc(str_max_len, sizeof(char));
+    int nscan = 0;
+    sscanf(*stringText, "%[^()\r]%n", text, &nscan);
+    if (nscan <= 0) {
+        free(text);
+        return NULL;
+    }
     *stringText += nscan;
     return text;
 }

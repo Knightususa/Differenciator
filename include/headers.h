@@ -6,5 +6,7 @@
 #include "./math_tree.h"
 #include "./simplify.h"
 #include "./latex_func.h"
+#include "./make_out_files.h"
+#include "./diff.h"
 
 #endif

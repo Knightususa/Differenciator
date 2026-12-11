@@ -19,7 +19,6 @@
 #define _POW(tree1, tree2) Tree2ArgFunc(tree1, tree2, op_pow)
 #define _LOG(tree1, tree2) Tree2ArgFunc(tree1, tree2, op_log)
 
-
 #define _CL tree->left
 #define _CR tree->right
 #define _DL DiffTree_internal(tree->left)
