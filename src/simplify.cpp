@@ -9,53 +9,51 @@
 #define L_NUM IsNum(tree->left)
 
 
-Tree_math_t *SimplifyMathTree(Tree_math_t *tree, char *out_raw, int name_key)
+void SimplifyMathTree(Tree_math_t *tree, char *out_raw, int dump_count)
 {
-    int name_key_internal = 0;
-    SimplRule simpl_rule = rule_none;
-    bool isEdit = false;
+    yaissert(tree);
+    yaissert(out_raw);
+
+    flags flag = {.isEdit = false, .simpl_rule = rule_none};
+    char *file_name = MkFileNameByKeys(out_raw, dump_count);
+    $(file_name);
+    FILE *file = StartTexFile(file_name);
+
     do
     {
-        isEdit = false;
-        tree = SimplifyMathTree_internal(tree, tree, &isEdit, out_raw, name_key, &name_key_internal, &simpl_rule);
-    }while(isEdit);
-    return tree;
+        flag.isEdit = false;
+        SimplifyMathTree_internal(tree, tree, &flag, file);
+    }while(flag.isEdit);
+    EndTexFile(file);
 }
 
-Tree_math_t *SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, bool *isEdit, char *out_raw, int name_key, int *name_key_internal, SimplRule *simpl_rule)
+void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags *flag, FILE *file)
 {
-    yaissert(simpl_rule);
-    yaissert(out_raw);
-    yaissert(name_key_internal);
     yaissert(tree_root);
-    yaissert(isEdit);
+    yaissert(flag);
+    yaissert(file);
     if(tree == NULL)
-        return NULL;
-
-    $(GetTextFormOp(tree->val.op));
+        return;
         
-    *simpl_rule = rule_none;
-
-    Tree_math_t *old_tree = tree;
-
+    flag->simpl_rule = rule_none;
     if(tree->type == op)
     {
         switch(tree->val.op)
         {
             case op_add:
-                tree = SimplifyAdd(tree, isEdit, simpl_rule);
+                SimplifyAdd(tree, flag);
                 break;
 
             case op_sub:
-                tree = SimplifySub(tree, isEdit, simpl_rule);
+                SimplifySub(tree, flag);
                 break;
 
             case op_mul:
-                tree = SimplifyMul(tree, isEdit, simpl_rule);
+                SimplifyMul(tree, flag);
                 break;
 
             case op_div:
-                tree = SimplifyDiv(tree, isEdit, simpl_rule);
+                SimplifyDiv(tree, flag);
                 break;
             
             default:
@@ -63,86 +61,42 @@ Tree_math_t *SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root
                 break;
         }
     }
+    GeneratePhraseToTexFile(tree_root, file, flag);
 
-    if(old_tree == tree_root)
-        tree_root = tree;
+    SimplifyMathTree_internal(_CL, tree_root, flag, file);    
+    GeneratePhraseToTexFile(tree_root, file, flag);
 
-    if(*simpl_rule != rule_none)
-    {
-        GenerateTexFile(out_raw, name_key, name_key_internal, tree_root, simpl_rule);
-    }
-
-    _CL = SimplifyMathTree_internal(_CL, tree_root,  isEdit, out_raw, name_key, name_key_internal, simpl_rule);
-    
-    if(*simpl_rule != rule_none)
-    {
-        GenerateTexFile(out_raw, name_key, name_key_internal, tree_root, simpl_rule);
-    }
-
-    _CR = SimplifyMathTree_internal(_CR, tree_root, isEdit, out_raw, name_key, name_key_internal, simpl_rule);                                              
-
-    if(*simpl_rule != rule_none)
-    {
-        GenerateTexFile(out_raw, name_key, name_key_internal, tree_root, simpl_rule);
-    }
-
-    return tree;
+    SimplifyMathTree_internal(_CR, tree_root, flag, file);                                              
+    GeneratePhraseToTexFile(tree_root, file, flag);
 }
 
-void GenerateTexFile(char *out_raw, int name_key, int *name_key_internal, Tree_math_t *tree, SimplRule *simpl_rule)
+void GeneratePhraseToTexFile(Tree_math_t *tree_root, FILE *file, flags *flag)
 {
-    yaissert(out_raw);
-    yaissert(name_key_internal);
+    if(flag->simpl_rule != rule_none)
+    {
+        AddToTexFile(file, tree_root, GenerateSimplPhrase(flag->simpl_rule));
+        flag->simpl_rule = rule_none;
+    }
+}
+
+
+void SimplifyAdd(Tree_math_t *tree, flags *flag)
+{
     yaissert(tree);
-    yaissert(simpl_rule);
-
-    char *file_name = MkFileNameByKeys(out_raw, name_key, *name_key_internal);
-    *name_key_internal += 1;
-
-    $(file_name);
-
-    MkTexFileTree(file_name, tree, GenerateSimplPhrase(*simpl_rule));
-    *simpl_rule = rule_none;
-}
-
-char *MkFileNameByKeys(char *out_raw, int name_key, int name_key_internal)
-{
-    yaissert(out_raw);
-
-    char buf1[8] = {};
-    snprintf(buf1, sizeof(buf1), "%d", name_key);
-
-    char buf2[8] = {};
-    snprintf(buf2, sizeof(buf2), "%d", name_key_internal);
-
-    char *file_name = (char *)safe_calloc(strlen(out_raw) + strlen(buf1) + strlen(buf2) + strlen("\\_.tex") + 1, sizeof(char));
-    strcpy(file_name, out_raw);
-    strcat(file_name, "\\");
-    strcat(file_name, buf1);
-    strcat(file_name, "_");
-    strcat(file_name, buf2);
-    strcat(file_name, ".tex");
-
-    return file_name;
-}
-
-
-Tree_math_t *SimplifyAdd(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule)
-{
-    yaissert(isEdit);
-    Tree_math_t *tree_new = NULL;
+    yaissert(flag);
+    
     if(L_0)
     {
-        *isEdit = true;
-        tree_new = CopyMathTree(_CR);
-        *simpl_rule = rule_add_zero;
+        flag->isEdit = true;
+        PullOut_childVal_toParent(tree, _CR);
+        flag->simpl_rule = rule_add_zero;
     }
 
     else if(R_0)
     {
-        tree_new = CopyMathTree(_CL);
-        *isEdit = true;
-        *simpl_rule = rule_add_zero;
+        flag->isEdit = true;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->simpl_rule = rule_add_zero;
     }
 
     else if(L_NUM && R_NUM)
@@ -150,124 +104,128 @@ Tree_math_t *SimplifyAdd(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule)
         double res = tree->left->val.num;
         res += tree->right->val.num;
 
-        tree_new = _NUM(res);
-        *isEdit = true;
-        *simpl_rule = rule_add_const;
+        tree->left->val.num += tree->right->val.num;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_add_const;
     }
-
-    else
-        tree_new = CopyMathTree(tree);
-
-    DeleteMathNodeAsRoot(tree);
-    return tree_new;
 }
 
-Tree_math_t *SimplifySub(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule)
+void SimplifySub(Tree_math_t *tree, flags *flag)
 {
-    yaissert(isEdit);
-    Tree_math_t *tree_new = NULL;
+    yaissert(tree);
+    yaissert(flag);
+
     if(L_0)
     {
-        tree_new = _MUL(CopyMathTree(_CR), _NUM(-1.0));
-        *isEdit = true;
-        *simpl_rule = rule_zero_sub;
+        tree->type = op;
+        tree->val.op = op_mul;
+        tree->left->val.num = -1;
+        flag->isEdit = true;
+        flag->simpl_rule = rule_zero_sub;
     }
 
     else if(R_0)
     {
-        tree_new = CopyMathTree(_CL);
-        *isEdit = true;
-        *simpl_rule = rule_sub_zero;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_sub_zero;
     }
 
     else if(L_NUM && R_NUM)
-    {
-        double res = tree->left->val.num;
-        res -= tree->right->val.num;
-            
-        tree_new = _NUM(res);
-        *isEdit = true;
-        *simpl_rule = rule_sub_const;
+    {       
+        tree->left->val.num -= tree->right->val.num;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_sub_const;
     }
-
-    else
-        tree_new = CopyMathTree(tree);
-
-    DeleteMathNodeAsRoot(tree);
-    return tree_new;
 }
 
-Tree_math_t *SimplifyMul(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule)
+void SimplifyMul(Tree_math_t *tree, flags *flag)
 {
-    yaissert(isEdit);
-    Tree_math_t *tree_new = NULL;
+    yaissert(tree);
+    yaissert(flag);
 
     if(L_1)
     {
-        tree_new = CopyMathTree(_CR);
-        *isEdit = true;
-        *simpl_rule = rule_mul_one;
+        PullOut_childVal_toParent(tree, _CR);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_mul_one;
     }
 
     else if(R_1)
     {
-        tree_new = CopyMathTree(_CL);
-        *isEdit = true;
-        *simpl_rule = rule_mul_one;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_mul_one;
     }
     
     else if(L_0 || R_0)
     {
-        tree_new = _NUM(0.0);
-        *isEdit = true; 
-        *simpl_rule = rule_mul_zero;
+        DeleteMathNodeAsRoot(tree->left);
+        DeleteMathNodeAsRoot(tree->right);
+        
+        tree->left = NULL;
+        tree->right = NULL;
+
+        tree->type = num;
+        tree->val.num = 0;
+
+        flag->isEdit = true; 
+        flag->simpl_rule = rule_mul_zero;
     }
 
     else if(L_NUM && R_NUM)
     {
-        tree_new = _NUM(tree->left->val.num * tree->right->val.num);
-        *isEdit = true;
-        *simpl_rule = rule_mul_const;
+        tree->left->val.num *= tree->right->val.num;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_mul_const;
     }
-
-    else
-        tree_new = CopyMathTree(tree);
-
-    DeleteMathNodeAsRoot(tree);
-    return tree_new;
 }
 
-Tree_math_t *SimplifyDiv(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule)
+void SimplifyDiv(Tree_math_t *tree, flags *flag)
 {
-    yaissert(isEdit);
+    yaissert(tree);
+    yaissert(flag);
 
-    Tree_math_t *tree_new = NULL;
     if(L_0 && !R_0)
     {
-        tree_new = _NUM(0);
-        *isEdit = true;
-        *simpl_rule = rule_zero_div;
-    }
+        DeleteMathNodeAsRoot(tree->right);
+        PullOut_childVal_toParent(tree, _CL);
 
-    else if(L_NUM && R_NUM && !R_0)
-    {
-        tree_new = _NUM(tree->left->val.num / tree->right->val.num);
-        *isEdit = true;
-        *simpl_rule = rule_div_const;
+        flag->isEdit = true;
+        flag->simpl_rule = rule_zero_div;
     }
 
     else if(R_1)
     {
-        tree_new = CopyMathTree(_CL);
-        *isEdit = true;
-        *simpl_rule = rule_div_one;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_div_one;
     }
 
-    else
-        tree_new = CopyMathTree(tree);
+    else if(L_NUM && R_NUM && !R_0)
+    {
+        tree->left->val.num /= tree->right->val.num;
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_div_const;
+    }
+}
 
-    DeleteMathNodeAsRoot(tree);
-    return tree_new;
+void PullOut_childVal_toParent(Tree_math_t *parent, Tree_math_t *child)
+{
+    yaissert(child);
+    yaissert(parent);
+
+    parent->type = child->type;
+    parent->val.raw = child->val.raw;
+
+    parent->left = child->left;
+    parent->right = child->right;
+    
+    free(child);
 }
 
 bool IsNum(Tree_math_t *tree)

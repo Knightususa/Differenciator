@@ -9,15 +9,23 @@
 
 const double chance_of_silence = 20;
 
-Tree_math_t *SimplifyMathTree(Tree_math_t *tree, char *out_raw, int name_key);
-Tree_math_t *SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, bool *isEdit, char *out_raw, int name_key, int *name_key_internal, SimplRule *simpl_rule);
-void GenerateTexFile(char *out_raw, int name_key, int *name_key_internal, Tree_math_t *tree, SimplRule *simpl_rule);
-char *MkFileNameByKeys(char *out_raw, int name_key, int name_key_internal);
+struct flags
+{
+    bool isEdit;
+    SimplRule simpl_rule;
+};
 
-Tree_math_t *SimplifyAdd(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule);
-Tree_math_t *SimplifySub(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule);
-Tree_math_t *SimplifyMul(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule);
-Tree_math_t *SimplifyDiv(Tree_math_t *tree, bool *isEdit, SimplRule *simpl_rule);
+
+void SimplifyMathTree(Tree_math_t *tree, char *out_raw, int dump_count);
+void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags *flag, FILE *file);
+void GeneratePhraseToTexFile(Tree_math_t *tree_root, FILE *file, flags *flag);
+
+void SimplifyAdd(Tree_math_t *tree, flags *flag);
+void SimplifySub(Tree_math_t *tree, flags *flag);
+void SimplifyMul(Tree_math_t *tree, flags *flag);
+void SimplifyDiv(Tree_math_t *tree, flags *flag);
+
+void PullOut_childVal_toParent(Tree_math_t *parent, Tree_math_t *child);
 
 bool IsNum(Tree_math_t *tree);
 bool IsEqualNum(Tree_math_t *tree, double x);

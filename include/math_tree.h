@@ -21,8 +21,8 @@
 
 #define _CL tree->left
 #define _CR tree->right
-#define _DL DiffTree_internal(tree->left)
-#define _DR DiffTree_internal(tree->right)
+#define _DL DiffTree_internal(tree->left, file)
+#define _DR DiffTree_internal(tree->right, file)
 
 uint64_t MakeHashOfStr(const char *str);
 uint64_t Double_to_int(double d);

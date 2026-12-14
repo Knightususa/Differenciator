@@ -4,16 +4,52 @@ void MkTexFileTree(char *file_name, const Tree_math_t *tree, const char *title)
 {
     yaissert(file_name != NULL);
     FILE *file = safe_fopen(file_name, "w");
-    fprintf(file,   "\\documentclass[border=5pt]{standalone}\n"
+    fprintf(file,   "\\documentclass{article}\n"
+                    "\\usepackage[utf8]{inputenc}\n"
+                    "\\usepackage[russian]{babel}\n"
                     "\\usepackage{amsmath, amssymb}\n"
+                    "\\usepackage{geometry}\n"
+                    "\\geometry{a4paper, margin=1in}\n"
                     "\\begin{document}\n");
-
     if(title != NULL)
-        fprintf(file, "%s\n", title);
+        fprintf(file, "%s\\\\\n", title);
     
     fprintf(file, "$");
     WriteMathNodeToTexFile(file, tree);
     fprintf(file, "$\n");
+
+    fprintf(file, "\\end{document}\n");
+    fclose(file);
+}
+
+FILE *StartTexFile(char *file_name)
+{
+    yaissert(file_name != NULL);
+    FILE *file = safe_fopen(file_name, "w");
+    fprintf(file,   "\\documentclass{article}\n"
+                    "\\usepackage[utf8]{inputenc}\n"
+                    "\\usepackage[russian]{babel}\n"
+                    "\\usepackage{amsmath, amssymb}\n"
+                    "\\usepackage{geometry}\n"
+                    "\\geometry{a4paper, margin=1in}\n"
+                    "\\begin{document}\n");
+
+    return file;
+}
+
+void AddToTexFile(FILE *file, const Tree_math_t *tree, const char *title)
+{
+    if(title != NULL)
+        fprintf(file, "%s\\\\\n", title);
+    
+    fprintf(file, "$");
+    WriteMathNodeToTexFile(file, tree);
+    fprintf(file, "$\\\\\\\\\n");
+}
+
+void EndTexFile(FILE *file)
+{
+    yaissert(file);
 
     fprintf(file, "\\end{document}\n");
     fclose(file);
@@ -101,6 +137,7 @@ void CompileTexFile(const char *file_full_path, const char *out_dir_full_path, c
     if (len < 0 || (size_t)len >= sizeof(command))
         yaiwarning(0, "Invalid len of command");
 
+    $(command);
     int result = system(command);
 
     if (result != 0)

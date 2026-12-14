@@ -1,28 +1,30 @@
 #include "../include/diff.h"
 
-Tree_math_t *DiffTree(Tree_math_t *tree)
+Tree_math_t *DiffTree(Tree_math_t *tree, char *out_raw, int dump_count)
 {
     yaissert(tree);
 
-    Tree_math_t *tree_new = DiffTree_internal(tree);
-    DeleteMathNodeAsRoot(tree);
-
+    char *file_name = MkFileNameByKeys(out_raw, dump_count);
+    FILE *file = StartTexFile(file_name);
+    Tree_math_t *tree_new = DiffTree_internal(tree, file);
+    EndTexFile(file);
     return tree_new;
 }
 
-Tree_math_t *DiffTree_internal(Tree_math_t *tree)
+Tree_math_t *DiffTree_internal(Tree_math_t *tree, FILE *file)
 {
     yaissert(tree);
     //ADD LOG FILE IF DONT HAVE ENOUGH ARG
 
+    AddToTexFile(file, tree, GenerateDiffPhrase(tree->type, tree->val.op));
     switch(tree->type)
     {
         case num:
             return _NUM(0.0);
 
         case var:
-            return _NUM(1.0);
-
+        return _NUM(1.0);
+        
         case op:
             switch(tree->val.op)
             {
@@ -45,3 +47,4 @@ Tree_math_t *DiffTree_internal(Tree_math_t *tree)
             return NULL;
     }
 }
+

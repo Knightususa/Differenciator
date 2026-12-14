@@ -54,7 +54,8 @@ typedef struct
     size_t             count;
 } PhraseSet;
 
-const char *GenerateDiffPhrase(Operations op);
+const char *GenerateDiffPhrase(Value_types type, Operations oper);
 const char *GenerateSimplPhrase(SimplRule simpl_rule);
+char *MkFileNameByKeys(char *out_raw, int dump_count);
 
 #endif
