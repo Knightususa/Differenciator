@@ -2,6 +2,7 @@
 #define HEADERS_H
 
 #include "../tree_lib/tree_header.h"
+#include "./parser.h"
 #include "./graphviz_func.h"
 #include "./math_tree.h"
 #include "./simplify.h"

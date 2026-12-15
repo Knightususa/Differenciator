@@ -16,7 +16,7 @@ struct flags
 };
 
 
-void SimplifyMathTree(Tree_math_t *tree, char *out_raw, int dump_count);
+void SimplifyMathTree(Tree_math_t *tree, char *out_raw, char *out_log, int dump_count);
 void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags *flag, FILE *file);
 void GeneratePhraseToTexFile(Tree_math_t *tree_root, FILE *file, flags *flag);
 
@@ -24,6 +24,13 @@ void SimplifyAdd(Tree_math_t *tree, flags *flag);
 void SimplifySub(Tree_math_t *tree, flags *flag);
 void SimplifyMul(Tree_math_t *tree, flags *flag);
 void SimplifyDiv(Tree_math_t *tree, flags *flag);
+void SimplifyPow(Tree_math_t *tree, flags *flag);
+void SimplifyLog(Tree_math_t *tree, flags *flag);
+void SimplifyLn(Tree_math_t *tree, flags *flag);
+void SimplifySin(Tree_math_t *tree, flags *flag);
+void SimplifyCos(Tree_math_t *tree, flags *flag);
+
+
 
 void PullOut_childVal_toParent(Tree_math_t *parent, Tree_math_t *child);
 

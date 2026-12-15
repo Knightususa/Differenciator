@@ -1,0 +1,29 @@
+#include "../include/parser.h"
+
+Action ParserAction()
+{
+    while(true)
+    {
+        printf(_YELLOW "Enter what to do\n");
+        printf("Enter <diff> to diff current equ\n");
+        printf("Enter <simpl> to simplify current equ\n");
+        printf("Enter <calc> to calculate current equ\n");
+        printf("Enter <open> to open report\n" _RESET);
+
+        char file_name[100] = {}; 
+        scanf("%100s", file_name);
+
+        if(strcmp(file_name, "diff") == 0)
+            return action_diff;
+
+        if(strcmp(file_name, "simpl") == 0)
+            return action_simpl;
+
+        if(strcmp(file_name, "calc") == 0)
+            return action_calc;
+
+        if(strcmp(file_name, "open") == 0)
+            return action_open;
+        printf(_RED "\n-------------\nInvalid input\n-------------\n" _RESET);
+    }
+}

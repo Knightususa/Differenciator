@@ -1,5 +1,7 @@
 #include "./include/headers.h"
 
+void OutFiles(char *out_raw, char *out_dir, int dump_count);
+void OpenReport(char *out_dir);
 
 int main()
 {
@@ -12,23 +14,116 @@ int main()
     char *out_log = MkDir(out_dir_path, "\\logs");
     char *out_raw = MkDir(out_dir_path, "\\raw");
     
-    char *input_str_dot  = MkFullFileName(out_raw, "input_str.dot");
-    char *input_math_dot = MkFullFileName(out_raw, "input_math.dot");
-    
-    Tree_t *tree = ReadTreeFromFile(input_txt);
-    MkDotFileStrTree(input_str_dot, tree);
     Tree_math_t *tree_math = Read_MathTree_FromFile(input_txt);
-    MkDotFileMathTree(input_math_dot, tree_math);
-    
+
     int dump_count = 0;
-    Tree_math_t *tree_dif = DiffTree(tree_math, out_raw, dump_count);
+    
+    char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
+    MkDotFileMathTree(file_name_dot, tree_math);
+    CompileDotFile(file_name_dot, MkFileNameByKeys(out_raw, dump_count, ".svg"));
     dump_count++;
-    SimplifyMathTree(tree_dif, out_raw, dump_count);
-    CompileTexFile("0.tex", out_raw, out_log);
-    CompileTexFile("1.tex", out_raw, out_log);
 
+    while(true)
+    {
+        Action action = ParserAction();
+        switch(action)
+        {
+            case action_diff:
+                {
+                Tree_math_t *tree_old = tree_math;
+                tree_math = DiffTree(tree_math, out_raw, out_log, dump_count);
+                DeleteMathNodeAsRoot(tree_old);
+                char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
+                MkDotFileMathTree(file_name_dot, tree_math);
+                CompileDotFile(file_name_dot, MkFileNameByKeys(out_raw, dump_count, ".svg"));
+                dump_count++;
+                }
+                break;
 
-    // WriteMathTreeToFile(output_txt, tree_dif);
-    // MkDotFileMathTree(output_dot, tree_dif);
-    // MkTexFileTree(output_tex, tree_dif);
+            case action_simpl:
+                {
+                    SimplifyMathTree(tree_math, out_raw, out_log, dump_count);
+                    char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
+                    MkDotFileMathTree(file_name_dot, tree_math);
+                    CompileDotFile(file_name_dot, MkFileNameByKeys(out_raw, dump_count, ".svg"));
+                    dump_count++;
+                }
+                break;
+
+            case action_calc:
+                break;
+
+            case action_open:
+                OutFiles(out_raw, out_dir_path, dump_count);
+                OpenReport(out_dir_path);
+                break;
+
+            default:
+                printf(_RED "Invalid action\n" _RESET);
+                break;
+        }
+    }
+}
+
+void OutFiles(char *out_raw, char *out_dir, int dump_count)
+{
+    yaissert(out_raw);
+    yaissert(out_dir);
+
+    char *file_name = MkFullFileName(out_dir, "report.html");
+    FILE *file = safe_fopen(file_name, "w");
+    fprintf(file,   "<!DOCTYPE html>\n"
+                    "<html>\n"
+                    "<head>\n"
+                    "<meta charset=\"utf-8\">\n"
+                    "<title>Отчёт</title>\n"
+                    "<style>\n"
+                    "    iframe { width: 100%; height: 600px; }\n"
+                    "    img    { width: 100%; height: 600px; }\n"
+                    "</style>\n"
+                    "</head>\n"
+                    "<body>\n");
+
+    for(int i = 0; i < dump_count; i++)
+    {
+        char *tex_name = MkFileNameByKeys("./raw", i, ".pdf"); 
+        char *dot_name = MkFileNameByKeys("./raw", i, ".svg"); 
+
+        fprintf(file, "<p>%s</p>\n", "Сделаем преобразования");
+        fprintf(file,   "<iframe src=\"%s\"></iframe>\n\n\n", tex_name);
+
+        fprintf(file, "<p>%s</p>\n", "А вот и дерево выражения");
+        fprintf(file,   "<img src=\"%s\">\n\n\n\n", dot_name);
+    }
+
+    fprintf(file,   "</body>\n"
+                    "</html>\n");
+    fclose(file);
+}
+
+void OpenReport(char *out_dir)
+{
+    yaissert(out_dir);
+
+    char *file_name = MkFullFileName(out_dir, "report.html");
+    FILE *file = fopen(file_name, "r");
+    if(file == NULL)
+        printf(_RED "report.html doesn't exist\n" _RESET);
+    else
+    {
+        fclose(file);
+        char command[512];
+
+        int len = snprintf(command, sizeof(command),
+            "%s", file_name);
+
+        if (len < 0 || (size_t)len >= sizeof(command))
+            yaiwarning(0, "Invalid len of command");
+
+        $(command);
+        int result = system(command);
+
+        if (result != 0)
+            yaiwarning(0, "Error while try to open report.html!\n");
+    }
 }

@@ -1,22 +1,27 @@
 #include "../include/diff.h"
 
-Tree_math_t *DiffTree(Tree_math_t *tree, char *out_raw, int dump_count)
+Tree_math_t *DiffTree(Tree_math_t *tree, char *out_raw, char *out_log, int dump_count)
 {
     yaissert(tree);
+    yaissert(out_raw);
+    yaissert(out_log);
 
-    char *file_name = MkFileNameByKeys(out_raw, dump_count);
+    char *file_name = MkFileNameByKeys(out_raw, dump_count, ".tex");
     FILE *file = StartTexFile(file_name);
-    Tree_math_t *tree_new = DiffTree_internal(tree, file);
+    AddToTexFile(file, NULL, "Продиффиренцируем выражение\n");
+    Tree_math_t *tree_new = DiffTree_internal(tree, tree, file);
     EndTexFile(file);
+    CompileTexFile(file_name, out_raw, out_log);
     return tree_new;
 }
 
-Tree_math_t *DiffTree_internal(Tree_math_t *tree, FILE *file)
+Tree_math_t *DiffTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, FILE *file)
 {
     yaissert(tree);
+    yaissert(tree_root);
     //ADD LOG FILE IF DONT HAVE ENOUGH ARG
 
-    AddToTexFile(file, tree, GenerateDiffPhrase(tree->type, tree->val.op));
+    AddToTexFile(file, tree_root, GenerateDiffPhrase(tree->type, tree->val.op), tree);
     switch(tree->type)
     {
         case num:

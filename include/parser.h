@@ -1,0 +1,16 @@
+#ifndef PARSER_H
+#define PARSER_H
+
+#include "../include/math_tree.h"
+
+enum Action
+{
+    action_diff = 0,
+    action_simpl,
+    action_calc,
+    action_open
+};
+
+Action ParserAction();
+
+#endif

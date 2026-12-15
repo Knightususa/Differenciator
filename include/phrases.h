@@ -56,6 +56,6 @@ typedef struct
 
 const char *GenerateDiffPhrase(Value_types type, Operations oper);
 const char *GenerateSimplPhrase(SimplRule simpl_rule);
-char *MkFileNameByKeys(char *out_raw, int dump_count);
+char *MkFileNameByKeys(const char *out_raw, int file_count, const char *ext);
 
 #endif

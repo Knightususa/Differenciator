@@ -216,25 +216,11 @@ static const char *const SIMPL_SIN_CONST[] = {
     "$\\sin(\\text{const}) = \\text{const}$",
 };
 
-/* ------ sin(0) ------ */
-static const char *const SIMPL_SIN_ZERO[] = {
-    "очевидно, что это $0$",
-    "$\\sin(0)$ --- тривиально: $0$",
-    "синус нуля равен нулю",
-};
-
 /* ------ cos константы ------ */
 static const char *const SIMPL_COS_CONST[] = {
     "косинус константы --- снова константа, вычисляем",
     "аргумент --- число, считаем косинус",
     "$\\cos(\\text{const}) = \\text{const}$",
-};
-
-/* ------ cos(0) ------ */
-static const char *const SIMPL_COS_ZERO[] = {
-    "косинус нуля равен единице",
-    "$\\cos(0) = 1$, классика",
-    "очевидно, что это $1$",
 };
 //----------------------------------------------------------------------------
 //----------------------------------------------------------------------------
@@ -319,18 +305,18 @@ const char *GenerateSimplPhrase(SimplRule simpl_rule)
     return s->phrases[rand() % s->count];
 }
 
-char *MkFileNameByKeys(char *out_raw, int file_count)
+char *MkFileNameByKeys(const char *out_raw, int file_count, const char *ext)
 {
     yaissert(out_raw);
 
     char buf[8] = {};
     snprintf(buf, sizeof(buf), "%d", file_count);
 
-    char *file_name = (char *)safe_calloc(strlen(out_raw) + strlen(buf) + strlen("\\_.tex") + 1, sizeof(char));
+    char *file_name = (char *)safe_calloc(strlen(out_raw) + strlen(buf) + strlen(ext) + strlen("/") + 1, sizeof(char));
     strcpy(file_name, out_raw);
-    strcat(file_name, "\\");
+    strcat(file_name, "/");
     strcat(file_name, buf);
-    strcat(file_name, ".tex");
+    strcat(file_name, ext);
 
     return file_name;
 }

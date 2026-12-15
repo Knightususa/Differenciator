@@ -9,15 +9,17 @@
 #define L_NUM IsNum(tree->left)
 
 
-void SimplifyMathTree(Tree_math_t *tree, char *out_raw, int dump_count)
+void SimplifyMathTree(Tree_math_t *tree, char *out_raw, char *out_log, int dump_count)
 {
     yaissert(tree);
     yaissert(out_raw);
+    yaissert(out_log);
 
     flags flag = {.isEdit = false, .simpl_rule = rule_none};
-    char *file_name = MkFileNameByKeys(out_raw, dump_count);
+    char *file_name = MkFileNameByKeys(out_raw, dump_count, ".tex");
     $(file_name);
     FILE *file = StartTexFile(file_name);
+    AddToTexFile(file, NULL, "Упростим выражение\n");
 
     do
     {
@@ -25,6 +27,7 @@ void SimplifyMathTree(Tree_math_t *tree, char *out_raw, int dump_count)
         SimplifyMathTree_internal(tree, tree, &flag, file);
     }while(flag.isEdit);
     EndTexFile(file);
+    CompileTexFile(file_name, out_raw, out_log);
 }
 
 void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags *flag, FILE *file)
@@ -54,6 +57,26 @@ void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags 
 
             case op_div:
                 SimplifyDiv(tree, flag);
+                break;
+
+            case op_pow:
+                SimplifyPow(tree, flag);
+                break;
+
+            case op_log:
+                SimplifyLog(tree, flag);
+                break;
+
+            case op_ln:
+                SimplifyLn(tree, flag);
+                break;
+
+            case op_sin:
+                SimplifySin(tree, flag);
+                break;
+
+            case op_cos:
+                SimplifyCos(tree, flag);
                 break;
             
             default:
@@ -211,6 +234,102 @@ void SimplifyDiv(Tree_math_t *tree, flags *flag)
         PullOut_childVal_toParent(tree, _CL);
         flag->isEdit = true;
         flag->simpl_rule = rule_div_const;
+    }
+}
+
+void SimplifyPow(Tree_math_t *tree, flags *flag)
+{
+    yaissert(tree);
+    yaissert(flag);
+
+    if(L_NUM && R_NUM)
+    {
+        tree->left->val.num = pow(tree->left->val.num, tree->right->val.num);
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_pow_const;
+    }
+
+    else if(R_1)
+    {
+        PullOut_childVal_toParent(tree, _CL);
+
+        flag->isEdit = true;
+        flag->simpl_rule = rule_pow_one;
+    }
+
+    else if(R_0)
+    {
+        tree->right->val.num = 1.0;
+        DeleteMathNodeAsRoot(_CL);
+        PullOut_childVal_toParent(tree, _CR);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_pow_zero;
+    }
+}
+
+void SimplifyLog(Tree_math_t *tree, flags *flag)
+{
+    yaissert(tree);
+    yaissert(flag);
+
+    if(L_NUM && R_NUM)
+    {
+        tree->left->val.num = log(tree->left->val.num)/log(tree->right->val.num);
+        PullOut_childVal_toParent(tree, _CL);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_log_const;
+    }
+}
+
+void SimplifyLn(Tree_math_t *tree, flags *flag)
+{
+    yaissert(tree);
+    yaissert(flag);
+
+    if(R_NUM)
+    {
+        tree->right->val.num = log(tree->right->val.num);
+        PullOut_childVal_toParent(tree, _CR);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_ln_const;
+    }
+
+    else if(R_1)
+    {
+        tree->right->val.num = 0.0;
+        PullOut_childVal_toParent(tree, _CR);
+
+        flag->isEdit = true;
+        flag->simpl_rule = rule_ln_one;
+    }
+}
+
+void SimplifySin(Tree_math_t *tree, flags *flag)
+{
+    yaissert(tree);
+    yaissert(flag);
+
+    if(L_NUM && R_NUM)
+    {
+        tree->right->val.num = sin(tree->right->val.num);
+        PullOut_childVal_toParent(tree, _CR);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_sin_const;
+    }
+}
+
+void SimplifyCos(Tree_math_t *tree, flags *flag)
+{
+    yaissert(tree);
+    yaissert(flag);
+
+    if(L_NUM && R_NUM)
+    {
+        tree->right->val.num = cos(tree->right->val.num);
+        PullOut_childVal_toParent(tree, _CR);
+        flag->isEdit = true;
+        flag->simpl_rule = rule_cos_const;
     }
 }
 

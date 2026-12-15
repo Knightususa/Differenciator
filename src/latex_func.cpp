@@ -37,14 +37,19 @@ FILE *StartTexFile(char *file_name)
     return file;
 }
 
-void AddToTexFile(FILE *file, const Tree_math_t *tree, const char *title)
+void AddToTexFile(FILE *file, const Tree_math_t *tree_root, const char *title, const Tree_math_t *tree_cur)
 {
+    yaissert(file);
+
     if(title != NULL)
         fprintf(file, "%s\\\\\n", title);
     
-    fprintf(file, "$");
-    WriteMathNodeToTexFile(file, tree);
-    fprintf(file, "$\\\\\\\\\n");
+    if(tree_root != NULL)
+    {
+        fprintf(file, "$");
+        WriteMathNodeToTexFile(file, tree_root, tree_cur);
+        fprintf(file, "$\\\\\\\\\n");
+    }
 }
 
 void EndTexFile(FILE *file)
@@ -55,7 +60,7 @@ void EndTexFile(FILE *file)
     fclose(file);
 }
 
-void WriteMathNodeToTexFile(FILE *pfile, const Tree_math_t *tree)
+void WriteMathNodeToTexFile(FILE *pfile, const Tree_math_t *tree, const Tree_math_t *tree_cur)
 {
     yaissert(pfile);
     yaissert(tree);
@@ -77,7 +82,7 @@ void WriteMathNodeToTexFile(FILE *pfile, const Tree_math_t *tree)
             {
                 #define X_MACRO(name, text_form, tex_form, argc)\
                 case op_##name:\
-                    WriteOp(pfile, tree, op_##name, argc);\
+                    WriteOp(pfile, tree, tree_cur, op_##name, argc);\
                     break;
                 OP_LIST(X_MACRO)
                 #undef X_MACRO
@@ -96,22 +101,32 @@ void WriteMathNodeToTexFile(FILE *pfile, const Tree_math_t *tree)
     fprintf(pfile, "}");
 }
 
-void WriteOp(FILE *pfile, const Tree_math_t *tree, Operations oper, int argc)
+void WriteMathNodeToTexFile_withBrc(FILE *pfile, const Tree_math_t *tree, const Tree_math_t *tree_cur)
+{
+    if(tree_cur != NULL && tree == tree_cur)
+        fprintf(pfile, "(");
+        
+    WriteMathNodeToTexFile(pfile, tree, tree_cur);
+
+    if(tree_cur != NULL && tree == tree_cur)
+        fprintf(pfile, ")'");
+}
+
+void WriteOp(FILE *pfile, const Tree_math_t *tree, const Tree_math_t *tree_cur, Operations oper, int argc)
 {
     if(argc == 1)
     {
         const char *op_name = GetTexFormOp(oper);
-        fprintf(pfile, "%s", op_name);
+        fprintf(pfile, "%s", op_name);        
         if(tree->right != NULL)
-            WriteMathNodeToTexFile(pfile, tree->right);
-        return;
+            WriteMathNodeToTexFile_withBrc(pfile, tree->right, tree_cur);
     }
     
     else
     {
         
         if(tree->left != NULL)
-            WriteMathNodeToTexFile(pfile, tree->left);
+            WriteMathNodeToTexFile_withBrc(pfile, tree->left, tree_cur);
         
         if(oper != op_add && oper !=op_sub && oper != op_pow)
             fprintf(pfile, "\\");
@@ -119,12 +134,13 @@ void WriteOp(FILE *pfile, const Tree_math_t *tree, Operations oper, int argc)
         fprintf(pfile, "%s", op_name);
 
         if(tree->right != NULL)
-            WriteMathNodeToTexFile(pfile, tree->right);   
+            WriteMathNodeToTexFile_withBrc(pfile, tree->right, tree_cur);   
     }
 }
 
 void CompileTexFile(const char *file_full_path, const char *out_dir_full_path, const char *out_logs_dir)
 {
+    yaissert(out_logs_dir);
     yaissert(file_full_path);
     yaissert(out_dir_full_path);
 

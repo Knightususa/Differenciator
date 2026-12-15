@@ -88,7 +88,7 @@ void WriteMathNodes(FILE *file, const Tree_math_t *tree)
     switch(tree->type)
     {
         case num:
-            fprintf(file, "\t%lli [label = \"{<type> NUM | <value> %lg}\", color = \"#a33030\"]\n", (long long int)tree, tree->val.num);
+            fprintf(file, "\t%lli [label = \"{<value> %lg}\", color = \"#a33030\"]\n", (long long int)tree, tree->val.num);
             break;
 
         case var:
@@ -98,14 +98,13 @@ void WriteMathNodes(FILE *file, const Tree_math_t *tree)
             uint32_t color =  ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 0.0))) << 16)
                             | ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 2.1))) <<  8)
                             | ((uint32_t)(127.5 * (1 + sin(2 * M_PI * t + 4.2))));
-            fprintf(file, "\t%lli [label = \"{<type> VAR | <value> %c}\", color = \"#ffffff\", fontcolor = \"#%06x\"]\n", (long long int)tree, 'a' + tree->val.var, color);
+            fprintf(file, "\t%lli [label = \"{<value> %c}\", color = \"#ffffff\", fontcolor = \"#%06x\"]\n", (long long int)tree, 'a' + tree->val.var, color);
             break;
         }
 
         case op:
         {
-            const char *op_name = GetOpName(tree->val.op);
-            fprintf(file, "\t%lli [label = \"{<type> OP  | <value> %s}\", color = \"#18afeb\"]\n", (long long int)tree, op_name);
+            fprintf(file, "\t%lli [label = \"{<value> %s}\", color = \"#18afeb\"]\n", (long long int)tree, GetTextFormOp(tree->val.op));
             break;
         }
 
@@ -183,6 +182,8 @@ void CompileDotFile(char *inputFile, char *outputFile)
         "-Tsvg %s "
         "-o %s",
         inputFile, outputFile);
+
+    $(command);
 
     if (len < 0 || (size_t)len >= sizeof(command))
         yaiwarning(0, "Invalid len of command");
