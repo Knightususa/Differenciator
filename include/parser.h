@@ -8,7 +8,8 @@ enum Action
     action_diff = 0,
     action_simpl,
     action_calc,
-    action_open
+    action_open,
+    action_close
 };
 
 Action ParserAction();

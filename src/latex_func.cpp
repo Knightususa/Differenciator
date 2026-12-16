@@ -148,7 +148,7 @@ void CompileTexFile(const char *file_full_path, const char *out_dir_full_path, c
     char command[512];
 
     int len = snprintf(command, sizeof(command),
-        "pdflatex -output-directory=%s -aux-directory=%s -interaction=batchmode %s",
+        "pdflatex -quiet -output-directory=%s -aux-directory=%s -interaction=batchmode %s",
         out_dir_full_path, out_logs_dir, file_full_path);
 
     if (len < 0 || (size_t)len >= sizeof(command))

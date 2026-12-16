@@ -9,8 +9,6 @@
 
 #define EPSILON 0.00001
 
-const double chance_of_silence = 20;
-
 struct flags
 {
     bool isEdit;

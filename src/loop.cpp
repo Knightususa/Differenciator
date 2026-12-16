@@ -34,6 +34,9 @@ void Loop(char *input_txt, char *out_raw, char *out_log, char *out_dir_path)
                 OpenReport(out_dir_path);
                 break;
     
+            case action_close:
+                return;
+            
             default:
                 printf(_RED "Invalid action\n" _RESET);
                 break;

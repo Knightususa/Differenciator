@@ -8,7 +8,8 @@ Action ParserAction()
         printf("Enter <diff> to diff current equ\n");
         printf("Enter <simpl> to simplify current equ\n");
         printf("Enter <calc> to calculate current equ\n");
-        printf("Enter <open> to open report\n" _RESET);
+        printf("Enter <open> to open report\n");
+        printf("Enter <close> to close programm\n" _RESET);
 
         char file_name[100] = {}; 
         scanf("%100s", file_name);
@@ -24,6 +25,9 @@ Action ParserAction()
 
         if(strcmp(file_name, "open") == 0)
             return action_open;
+
+        if(strcmp(file_name, "close") == 0)
+            return action_close;
         printf(_RED "\n-------------\nInvalid input\n-------------\n" _RESET);
     }
 }
