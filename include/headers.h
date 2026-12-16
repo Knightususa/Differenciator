@@ -9,5 +9,6 @@
 #include "./latex_func.h"
 #include "./make_out_files.h"
 #include "./diff.h"
+#include "./loop.h"
 
 #endif

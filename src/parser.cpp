@@ -28,19 +28,36 @@ Action ParserAction()
     }
 }
 
-double *InputVar(Tree_math_t *tree)
+double *InputVar(Tree_math_t *tree, char **all_var_text_in)
 {
+    yaissert(all_var_text_in);
+
     double *vars = (double *)safe_calloc(Number_Letters, sizeof(double));
     for(int i = 0; i < Number_Letters; i++)
     vars[i] = NAN;
     
     bool *nedded_vars = GetAllVarInMathTree(tree);
     printf(_YELLOW "Enter value for neaded vars\n" _RESET);
+
+    char *all_var_text = (char *)safe_calloc(512, sizeof(char));
     for(int i = 0; i < Number_Letters; i++)
     {
         if(nedded_vars[i])
+        {
             vars[i] = GetVarValue(i);
+
+            char str_num[32] = {};
+            snprintf(str_num, sizeof(str_num), "%lg", vars[i]);
+            char var_name[2] = {(char)('a' + i), '\0'};
+
+            strcat(all_var_text, var_name);
+            strcat(all_var_text, " = ");
+            strcat(all_var_text, str_num);
+            strcat(all_var_text, "\n");
+
+        }
     }
+    *all_var_text_in = all_var_text;
     return vars;
 }
 

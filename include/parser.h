@@ -13,7 +13,7 @@ enum Action
 
 Action ParserAction();
 
-double *InputVar(Tree_math_t *tree);
+double *InputVar(Tree_math_t *tree, char **all_var_text_in = NULL);
 double GetVarValue(int var);
 
 void ClearBuf();

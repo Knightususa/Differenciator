@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\begin{document}
+Продиффиренцируем выражение
+\\
+дифференцируем дробь по правилу частного\\
+${{{{ln{x}}+{cos{y}}}\cdot{{sin{z}}-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+производная степени: $(x^{n})' = n \cdot x^{n-1}$\\
+${{{{ln{x}}+{cos{y}}}\cdot{{sin{z}}-{{w}\log{2}}}}\over({{x}^{2}})'}$\\\\
+дифференцируем $x$ по $x$ --- получаем $1$\\
+${{{{ln{x}}+{cos{y}}}\cdot{{sin{z}}-{{w}\log{2}}}}\over{({x})'^{2}}}$\\\\
+$(C)' = 0$\\
+${{{{ln{x}}+{cos{y}}}\cdot{{sin{z}}-{{w}\log{2}}}}\over{{x}^({2})'}}$\\\\
+производная произведения --- по формуле $(uv)' = u'v + uv'$\\
+${({{{ln{x}}+{cos{y}}}\cdot{{sin{z}}-{{w}\log{2}}}})'\over{{x}^{2}}}$\\\\
+$(f - g)' = f' - g'$\\
+${{{{ln{x}}+{cos{y}}}\cdot({{sin{z}}-{{w}\log{2}}})'}\over{{x}^{2}}}$\\\\
+применяем правило для логарифма по основанию $a$\\
+${{{{ln{x}}+{cos{y}}}\cdot{{sin{z}}-({{w}\log{2}})'}}\over{{x}^{2}}}$\\\\
+производная константы равна нулю\\
+${{{{ln{x}}+{cos{y}}}\cdot{{sin{z}}-{{w}\log({2})'}}}\over{{x}^{2}}}$\\\\
+производная синуса --- косинус: $(\sin u)' = \cos u \cdot u'$\\
+${{{{ln{x}}+{cos{y}}}\cdot{({sin{z}})'-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+$(x)' = 1$\\
+${{{{ln{x}}+{cos{y}}}\cdot{{sin({z})'}-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+по правилу суммы: $(f + g)' = f' + g'$\\
+${{({{ln{x}}+{cos{y}}})'\cdot{{sin{z}}-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+применяем правило для $\cos$\\
+${{{{ln{x}}+({cos{y}})'}\cdot{{sin{z}}-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+дифференцируем $x$ по $x$ --- получаем $1$\\
+${{{{ln{x}}+{cos({y})'}}\cdot{{sin{z}}-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+натуральный логарифм --- по формуле $u'/u$\\
+${{{({ln{x}})'+{cos{y}}}\cdot{{sin{z}}-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+дифференцируем $x$ по $x$ --- получаем $1$\\
+${{{{ln({x})'}+{cos{y}}}\cdot{{sin{z}}-{{w}\log{2}}}}\over{{x}^{2}}}$\\\\
+\end{document}
