@@ -48,42 +48,14 @@ void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags 
     {
         switch(tree->val.op)
         {
-            case op_add:
-                SimplifyAdd(tree, flag);
-                break;
-
-            case op_sub:
-                SimplifySub(tree, flag);
-                break;
-
-            case op_mul:
-                SimplifyMul(tree, flag);
-                break;
-
-            case op_div:
-                SimplifyDiv(tree, flag);
-                break;
-
-            case op_pow:
-                SimplifyPow(tree, flag);
-                break;
-
-            case op_log:
-                SimplifyLog(tree, flag);
-                break;
-
-            case op_ln:
-                SimplifyLn(tree, flag);
-                break;
-
-            case op_sin:
-                SimplifySin(tree, flag);
-                break;
-
-            case op_cos:
-                SimplifyCos(tree, flag);
+            #define X_MACRO(name, text_form, tex_form, argc) \
+            case op_##name:\
+                Simplify_##name(tree, flag);\
                 break;
             
+            OP_LIST(X_MACRO);
+            #undef X_MACRO
+
             case op_count:
             default:
                 printf("Invalid operation in Simplify %s\n", GetTextFormOp(tree->val.op));
@@ -112,7 +84,7 @@ void GeneratePhraseToTexFile(Tree_math_t *tree_root, FILE *file, flags *flag)
 }
 
 
-void SimplifyAdd(Tree_math_t *tree, flags *flag)
+void Simplify_add(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -140,7 +112,7 @@ void SimplifyAdd(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifySub(Tree_math_t *tree, flags *flag)
+void Simplify_sub(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -170,7 +142,7 @@ void SimplifySub(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifyMul(Tree_math_t *tree, flags *flag)
+void Simplify_mul(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -213,7 +185,7 @@ void SimplifyMul(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifyDiv(Tree_math_t *tree, flags *flag)
+void Simplify_div(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -243,7 +215,7 @@ void SimplifyDiv(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifyPow(Tree_math_t *tree, flags *flag)
+void Simplify_pow(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -274,7 +246,7 @@ void SimplifyPow(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifyLog(Tree_math_t *tree, flags *flag)
+void Simplify_log(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -288,7 +260,7 @@ void SimplifyLog(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifyLn(Tree_math_t *tree, flags *flag)
+void Simplify_ln(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -311,7 +283,7 @@ void SimplifyLn(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifySin(Tree_math_t *tree, flags *flag)
+void Simplify_sin(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -325,7 +297,7 @@ void SimplifySin(Tree_math_t *tree, flags *flag)
     }
 }
 
-void SimplifyCos(Tree_math_t *tree, flags *flag)
+void Simplify_cos(Tree_math_t *tree, flags *flag)
 {
     yaissert(tree);
     yaissert(flag);
@@ -398,7 +370,7 @@ double CalculateTreeMath(const Tree_math_t *tree, double *vars, char *out_raw, i
         free(file_name_svg);
         return NAN;
     }
-    return tree->val.num;
+    return tree_val->val.num;
 }
 
 void SubstituteVar(Tree_math_t *tree, double *vars)

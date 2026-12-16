@@ -54,7 +54,6 @@ double *InputVar(Tree_math_t *tree, char **all_var_text_in)
             strcat(all_var_text, " = ");
             strcat(all_var_text, str_num);
             strcat(all_var_text, "\n");
-
         }
     }
     *all_var_text_in = all_var_text;

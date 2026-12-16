@@ -70,10 +70,8 @@ void ActionCalc(Tree_math_t **tree_math, char *out_raw, int *dump_count, subtitl
     char *file_name_dot = MkFileNameByKeys(out_raw, *dump_count, ".dot");
     double res = CalculateTreeMath(*tree_math, vars, out_raw, *dump_count);
 
-
     AddSub(sub, "Calculate with these var\n", *dump_count - 1, place_after);
-    AddSub(sub, all_var_text, *dump_count - 1, place_after);
-    
+    AddSub(sub, all_var_text, *dump_count - 1, place_after);    
 
     if(my_isnan(res))
     {
@@ -123,6 +121,41 @@ void OutFiles(char *out_raw, char *out_dir, int dump_count, subtitles *sub)
 
     char *file_name = MkFullFileName(out_dir, "report.html");
     FILE *file = safe_fopen(file_name, "w");
+    WriteHtmlHead(file);
+
+    int nsub = 0;
+    for(int i = 0; i < dump_count; i++)
+    {
+        char *tex_name = MkFileNameByKeys("./raw", i, ".pdf"); 
+        char *dot_name = MkFileNameByKeys("./raw", i, ".svg"); 
+
+        while(IsSubHere(sub, i, nsub, place_before))
+            fprintf(file, "%s\n", sub->val[nsub++].text);
+
+        if(i != 0)
+        {
+            fprintf(file, "<p>%s</p>\n", "Сделаем преобразования");
+            fprintf(file,   "<iframe src=\"%s\"></iframe>\n\n\n", tex_name);
+        }
+
+        while(IsSubHere(sub, i, nsub, place_between))
+            fprintf(file, "%s\n", sub->val[nsub++].text);
+
+        fprintf(file, "<p>%s</p>\n", "А вот и дерево выражения");
+        fprintf(file,   "<img src=\"%s\">\n\n\n\n", dot_name);
+
+        while(IsSubHere(sub, i, nsub, place_after))
+            fprintf(file, "%s\n", sub->val[nsub++].text);
+    }
+
+    fprintf(file,   "</body>\n"
+                    "</html>\n");
+    fclose(file);
+}
+
+void WriteHtmlHead(FILE *file)
+{
+    yaissert(file);
     fprintf(file,   "<!DOCTYPE html>\n"
                     "<html>\n"
                     "<head>\n"
@@ -134,44 +167,6 @@ void OutFiles(char *out_raw, char *out_dir, int dump_count, subtitles *sub)
                     "</style>\n"
                     "</head>\n"
                     "<body>\n");
-
-    int nsub = 0;
-    for(int i = 0; i < dump_count; i++)
-    {
-        char *tex_name = MkFileNameByKeys("./raw", i, ".pdf"); 
-        char *dot_name = MkFileNameByKeys("./raw", i, ".svg"); 
-
-        while(IsSubHere(sub, i, nsub, place_before))
-        {
-            fprintf(file, "%s\n", sub->val[nsub].text);
-            nsub++;
-        }
-
-        if(i != 0)
-        {
-            fprintf(file, "<p>%s</p>\n", "Сделаем преобразования");
-            fprintf(file,   "<iframe src=\"%s\"></iframe>\n\n\n", tex_name);
-        }
-
-        while(IsSubHere(sub, i, nsub, place_between))
-        {
-            fprintf(file, "%s\n", sub->val[nsub].text);
-            nsub++;
-        }
-
-        fprintf(file, "<p>%s</p>\n", "А вот и дерево выражения");
-        fprintf(file,   "<img src=\"%s\">\n\n\n\n", dot_name);
-
-        while(IsSubHere(sub, i, nsub, place_after))
-        {
-            fprintf(file, "%s\n", sub->val[nsub].text);
-            nsub++;
-        }
-    }
-
-    fprintf(file,   "</body>\n"
-                    "</html>\n");
-    fclose(file);
 }
 
 bool IsSubHere(subtitles *sub, int i, int nsub, place_subtitle place)

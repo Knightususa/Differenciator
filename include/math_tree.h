@@ -39,8 +39,6 @@ void WriteMathTreeToFile(char *file_name, Tree_math_t *tree);
 void WriteMathNodeToFile(FILE *pfile, Tree_math_t *tree);
 
 Tree_math_t *NewNode(Value_types type, uint64_t value, Tree_math_t *left, Tree_math_t *right);
-Tree_math_t *DiffTree(Tree_math_t *tree);
-Tree_math_t *DiffTree_internal(Tree_math_t *tree);
 Tree_math_t *CopyMathTree(const Tree_math_t *tree);
 Tree_math_t *Tree1ArgFunc(Tree_math_t *tree1, Operations operation);
 Tree_math_t *Tree2ArgFunc(Tree_math_t *tree1, Tree_math_t *tree2, Operations operation);
@@ -48,13 +46,14 @@ void DeleteMathNodeAsRoot(Tree_math_t *node);
 
 bool *GetAllVarInMathTree(Tree_math_t *tree);
 void GetAllVar_internal(Tree_math_t *tree, bool *all_letters);
-
 int my_isnan(double x);
 
 struct HashOp
 {
     uint64_t hash;
     Operations op;
+    const char *text_form_;
 };
+
 
 #endif

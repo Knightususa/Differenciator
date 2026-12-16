@@ -20,7 +20,6 @@ Tree_math_t *DiffTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, FILE *
     yaissert(tree);
     yaissert(tree_root);
     //ADD LOG FILE IF DONT HAVE ENOUGH ARG
-
     AddToTexFile(file, tree_root, GenerateDiffPhrase(tree->type, tree->val.op), tree);
     switch(tree->type)
     {

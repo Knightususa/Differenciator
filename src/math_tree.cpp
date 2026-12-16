@@ -1,12 +1,11 @@
 #include "../include/math_tree.h"
-#include "../include/types.h"
 
 //----------------------------------------------------------
 #ifndef CREATE_TABLE_OF_HASHES
 #define CREATE_TABLE_OF_HASHES
 
-#define X_MACRO(name, text_form, tex_form, argc)\
-    {.hash = MakeHashOfStr(STR(text_form)), .op = op_##name},
+#define X_MACRO(name, text_form, tex_form, argc) \
+    {.hash = MakeHashOfStr(STR(text_form)), .op = op_##name, .text_form_ = STR(text_form)},
 const HashOp HashesOp[op_count] = 
 {
     OP_LIST(X_MACRO)
@@ -62,7 +61,7 @@ void ParserTree_str(char *str, Value_types *type, Value_t *value)
     else if('0' <= str[0] && str[0] <= '9')
     {
         *type = num;
-        value->num = atoi(str);
+        value->num = atof(str);
     }
     
     else
@@ -80,7 +79,7 @@ bool GetOpId(char *str, Operations *operation)
     uint64_t hash = MakeHashOfStr(str);
     for(int i = 0; i < op_count; i++)
     {
-        if(hash == HashesOp[i].hash)
+        if(hash == HashesOp[i].hash && strcmp(str, HashesOp[i].text_form_) == 0)
         {
             *operation = HashesOp[i].op;
             return true;
@@ -135,11 +134,11 @@ void WriteMathNodeToFile(FILE *pfile, Tree_math_t *tree)
             break;
 
         case op:
-        {
+            {
             const char *op_name = GetTextFormOp(tree->val.op);
             fprintf(pfile, "%s", op_name);
             break;
-        }
+            }
 
         default:
             printf("Invalid type <%i>\n", tree->type);

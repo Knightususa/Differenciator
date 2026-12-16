@@ -45,14 +45,14 @@ enum SimplRule
     rule_sin_const,     /* sin(const) */
     rule_cos_const,     /* cos(const) */
 
-    rule_count          /* не правило, а счётчик — держать последним */
+    rule_count
 };
 
-typedef struct 
+struct PhraseSet
 {
     const char *const *phrases;
     size_t             count;
-} PhraseSet;
+};
 
 const char *GenerateDiffPhrase(Value_types type, Operations oper);
 const char *GenerateSimplPhrase(SimplRule simpl_rule);

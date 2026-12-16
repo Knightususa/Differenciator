@@ -22,17 +22,15 @@ void SimplifyMathTree(Tree_math_t *tree, char *out_raw = NULL, char *out_log = N
 void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags *flag, FILE *file);
 void GeneratePhraseToTexFile(Tree_math_t *tree_root, FILE *file, flags *flag);
 
-void SimplifyAdd(Tree_math_t *tree, flags *flag);
-void SimplifySub(Tree_math_t *tree, flags *flag);
-void SimplifyMul(Tree_math_t *tree, flags *flag);
-void SimplifyDiv(Tree_math_t *tree, flags *flag);
-void SimplifyPow(Tree_math_t *tree, flags *flag);
-void SimplifyLog(Tree_math_t *tree, flags *flag);
-void SimplifyLn(Tree_math_t *tree, flags *flag);
-void SimplifySin(Tree_math_t *tree, flags *flag);
-void SimplifyCos(Tree_math_t *tree, flags *flag);
-
-
+void Simplify_add(Tree_math_t *tree, flags *flag);
+void Simplify_sub(Tree_math_t *tree, flags *flag);
+void Simplify_mul(Tree_math_t *tree, flags *flag);
+void Simplify_div(Tree_math_t *tree, flags *flag);
+void Simplify_pow(Tree_math_t *tree, flags *flag);
+void Simplify_log(Tree_math_t *tree, flags *flag);
+void Simplify_ln(Tree_math_t *tree, flags *flag);
+void Simplify_sin(Tree_math_t *tree, flags *flag);
+void Simplify_cos(Tree_math_t *tree, flags *flag);
 
 void PullOut_childVal_toParent(Tree_math_t *parent, Tree_math_t *child);
 

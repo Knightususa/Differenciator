@@ -17,7 +17,6 @@ void WriteStrTree(FILE *file, const Tree_t *tree);
 void WriteStrNodes(FILE *file, const Tree_t *tree);
 void WriteStrTreeChain(FILE *file, const Tree_t *tree);
 
-
 const char *GetOpName(Operations op);
 
 void CompileDotFile(char *inputFile, char *outputFile);
