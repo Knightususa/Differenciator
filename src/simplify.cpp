@@ -1,5 +1,4 @@
 #include "../include/simplify.h"
-#include "../include/latex_func.h"
 
 #define L_0 IsEqualNum(tree->left, 0)
 #define L_1 IsEqualNum(tree->left, 1)
@@ -12,29 +11,35 @@
 void SimplifyMathTree(Tree_math_t *tree, char *out_raw, char *out_log, int dump_count)
 {
     yaissert(tree);
-    yaissert(out_raw);
-    yaissert(out_log);
+
+    FILE *file = NULL;
+    char *file_name = NULL;
+    if(out_raw != NULL && out_log != NULL)
+    {
+        file_name = MkFileNameByKeys(out_raw, dump_count, ".tex");
+        file = StartTexFile(file_name);
+        AddToTexFile(file, NULL, "Упростим выражение\n");
+    }
 
     flags flag = {.isEdit = false, .simpl_rule = rule_none};
-    char *file_name = MkFileNameByKeys(out_raw, dump_count, ".tex");
-    $(file_name);
-    FILE *file = StartTexFile(file_name);
-    AddToTexFile(file, NULL, "Упростим выражение\n");
 
     do
     {
         flag.isEdit = false;
         SimplifyMathTree_internal(tree, tree, &flag, file);
     }while(flag.isEdit);
-    EndTexFile(file);
-    CompileTexFile(file_name, out_raw, out_log);
+
+    if(out_raw != NULL && out_log != NULL)
+    {
+        EndTexFile(file);
+        CompileTexFile(file_name, out_raw, out_log);
+    }
 }
 
 void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags *flag, FILE *file)
 {
     yaissert(tree_root);
     yaissert(flag);
-    yaissert(file);
     if(tree == NULL)
         return;
         
@@ -79,6 +84,7 @@ void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags 
                 SimplifyCos(tree, flag);
                 break;
             
+            case op_count:
             default:
                 printf("Invalid operation in Simplify %s\n", GetTextFormOp(tree->val.op));
                 break;
@@ -95,10 +101,13 @@ void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags 
 
 void GeneratePhraseToTexFile(Tree_math_t *tree_root, FILE *file, flags *flag)
 {
-    if(flag->simpl_rule != rule_none)
+    if(file != NULL)
     {
-        AddToTexFile(file, tree_root, GenerateSimplPhrase(flag->simpl_rule));
-        flag->simpl_rule = rule_none;
+        if(flag->simpl_rule != rule_none)
+        {
+            AddToTexFile(file, tree_root, GenerateSimplPhrase(flag->simpl_rule));
+            flag->simpl_rule = rule_none;
+        }
     }
 }
 
@@ -124,9 +133,6 @@ void SimplifyAdd(Tree_math_t *tree, flags *flag)
 
     else if(L_NUM && R_NUM)
     {
-        double res = tree->left->val.num;
-        res += tree->right->val.num;
-
         tree->left->val.num += tree->right->val.num;
         PullOut_childVal_toParent(tree, _CL);
         flag->isEdit = true;
@@ -310,7 +316,7 @@ void SimplifySin(Tree_math_t *tree, flags *flag)
     yaissert(tree);
     yaissert(flag);
 
-    if(L_NUM && R_NUM)
+    if(R_NUM)
     {
         tree->right->val.num = sin(tree->right->val.num);
         PullOut_childVal_toParent(tree, _CR);
@@ -324,7 +330,7 @@ void SimplifyCos(Tree_math_t *tree, flags *flag)
     yaissert(tree);
     yaissert(flag);
 
-    if(L_NUM && R_NUM)
+    if(R_NUM)
     {
         tree->right->val.num = cos(tree->right->val.num);
         PullOut_childVal_toParent(tree, _CR);
@@ -367,6 +373,50 @@ bool IsEqualDouble(double x1, double x2)
     if(fabs(x1 - x2) < EPSILON)
         return true;
     return false;
+}
+
+double CalculateTreeMath(const Tree_math_t *tree, double *vars, char *out_raw, int dump_count)
+{
+    yaissert(tree);
+    yaissert(vars);
+
+    Tree_math_t *tree_val = CopyMathTree(tree); 
+    SubstituteVar(tree_val, vars);
+    SimplifyMathTree(tree_val);
+    if(tree_val->type != num)
+    {
+        char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
+        char *file_name_svg = MkFileNameByKeys(out_raw, dump_count, ".svg");
+
+        MkDotFileMathTree(file_name_dot, tree_val);
+        CompileDotFile(file_name_dot, file_name_svg);
+
+        printf(_RED "Program cant calculate it\n" _RESET);
+        printf(_RED "For more info watch %s\n" _RESET, file_name_svg);
+
+        free(file_name_dot);
+        free(file_name_svg);
+        return NAN;
+    }
+    return tree->val.num;
+}
+
+void SubstituteVar(Tree_math_t *tree, double *vars)
+{
+    yaissert(vars);
+    if(tree == NULL)
+        return;
+    
+    if(tree->type == var)
+    {
+        tree->type = num;
+        int n = tree->val.var;
+        yaissert(0 <= n);
+        yaissert(n <= 26);
+        tree->val.num = vars[n];
+    }
+    SubstituteVar(tree->left, vars);
+    SubstituteVar(tree->right, vars);
 }
 
 

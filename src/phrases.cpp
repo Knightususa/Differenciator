@@ -287,6 +287,8 @@ const char *GenerateDiffPhrase(Value_types type, Operations oper)
                 case op_ln:  return PICK(DIFF_LN_PHRASES);
                 case op_sin: return PICK(DIFF_SIN_PHRASES);
                 case op_cos: return PICK(DIFF_COS_PHRASES);
+
+                case op_count:
                 default: return "упрощаем выражение";
             }
         default: return "упрощаем выражение";

@@ -87,6 +87,7 @@ void WriteMathNodeToTexFile(FILE *pfile, const Tree_math_t *tree, const Tree_mat
                 OP_LIST(X_MACRO)
                 #undef X_MACRO
                 
+                case op_count:
                 default:
                     printf("Invalid type <%i>\n", tree->type);
                     break;
@@ -147,13 +148,12 @@ void CompileTexFile(const char *file_full_path, const char *out_dir_full_path, c
     char command[512];
 
     int len = snprintf(command, sizeof(command),
-        "pdflatex -output-directory=%s -aux-directory=%s %s",
+        "pdflatex -output-directory=%s -aux-directory=%s -interaction=batchmode %s",
         out_dir_full_path, out_logs_dir, file_full_path);
 
     if (len < 0 || (size_t)len >= sizeof(command))
         yaiwarning(0, "Invalid len of command");
 
-    $(command);
     int result = system(command);
 
     if (result != 0)
@@ -171,6 +171,7 @@ const char *GetTexFormOp(Operations operation)
         OP_LIST(X_MACRO)
         #undef X_MACRO
 
+        case op_count:
         default:
             printf("Invalid operation in GetTexFormOp %i\n", operation);
             return NULL;

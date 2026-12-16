@@ -13,4 +13,9 @@ enum Action
 
 Action ParserAction();
 
+double *InputVar(Tree_math_t *tree);
+double GetVarValue(int var);
+
+void ClearBuf();
+
 #endif

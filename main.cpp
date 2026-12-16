@@ -18,9 +18,9 @@ int main()
 
     int dump_count = 0;
     
-    char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
-    MkDotFileMathTree(file_name_dot, tree_math);
-    CompileDotFile(file_name_dot, MkFileNameByKeys(out_raw, dump_count, ".svg"));
+    char *file_name_dot_0 = MkFileNameByKeys(out_raw, dump_count, ".dot");
+    MkDotFileMathTree(file_name_dot_0, tree_math);
+    CompileDotFile(file_name_dot_0, MkFileNameByKeys(out_raw, dump_count, ".svg"));
     dump_count++;
 
     while(true)
@@ -36,6 +36,7 @@ int main()
                 char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
                 MkDotFileMathTree(file_name_dot, tree_math);
                 CompileDotFile(file_name_dot, MkFileNameByKeys(out_raw, dump_count, ".svg"));
+                free(file_name_dot);
                 dump_count++;
                 }
                 break;
@@ -46,11 +47,23 @@ int main()
                     char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
                     MkDotFileMathTree(file_name_dot, tree_math);
                     CompileDotFile(file_name_dot, MkFileNameByKeys(out_raw, dump_count, ".svg"));
+                    free(file_name_dot);
                     dump_count++;
                 }
                 break;
 
             case action_calc:
+                {
+                double *vars = InputVar(tree_math);
+                char *file_name_dot = MkFileNameByKeys(out_raw, dump_count, ".dot");
+                double res = CalculateTreeMath(tree_math, vars, out_raw, dump_count);
+                if(my_isnan(res))
+                    dump_count++;
+                    
+                else
+                    printf(_GREEN "result = %lg\n" _RESET, res);
+                free(file_name_dot);
+                }
                 break;
 
             case action_open:
@@ -78,8 +91,8 @@ void OutFiles(char *out_raw, char *out_dir, int dump_count)
                     "<meta charset=\"utf-8\">\n"
                     "<title>Отчёт</title>\n"
                     "<style>\n"
-                    "    iframe { width: 100%; height: 600px; }\n"
-                    "    img    { width: 100%; height: 600px; }\n"
+                    "    iframe  { width: 100%; height: 600px; border: none; }"
+                    "    img     { width: 100%; height: auto; }"
                     "</style>\n"
                     "</head>\n"
                     "<body>\n");
@@ -89,8 +102,12 @@ void OutFiles(char *out_raw, char *out_dir, int dump_count)
         char *tex_name = MkFileNameByKeys("./raw", i, ".pdf"); 
         char *dot_name = MkFileNameByKeys("./raw", i, ".svg"); 
 
-        fprintf(file, "<p>%s</p>\n", "Сделаем преобразования");
-        fprintf(file,   "<iframe src=\"%s\"></iframe>\n\n\n", tex_name);
+        if(i != 0)
+        {
+            fprintf(file, "<p>%s</p>\n", "Сделаем преобразования");
+            fprintf(file,   "<iframe src=\"%s\"></iframe>\n\n\n", tex_name);
+        }
+
 
         fprintf(file, "<p>%s</p>\n", "А вот и дерево выражения");
         fprintf(file,   "<img src=\"%s\">\n\n\n\n", dot_name);
@@ -120,7 +137,6 @@ void OpenReport(char *out_dir)
         if (len < 0 || (size_t)len >= sizeof(command))
             yaiwarning(0, "Invalid len of command");
 
-        $(command);
         int result = system(command);
 
         if (result != 0)

@@ -27,3 +27,44 @@ Action ParserAction()
         printf(_RED "\n-------------\nInvalid input\n-------------\n" _RESET);
     }
 }
+
+double *InputVar(Tree_math_t *tree)
+{
+    double *vars = (double *)safe_calloc(Number_Letters, sizeof(double));
+    for(int i = 0; i < Number_Letters; i++)
+    vars[i] = NAN;
+    
+    bool *nedded_vars = GetAllVarInMathTree(tree);
+    printf(_YELLOW "Enter value for neaded vars\n" _RESET);
+    for(int i = 0; i < Number_Letters; i++)
+    {
+        if(nedded_vars[i])
+            vars[i] = GetVarValue(i);
+    }
+    return vars;
+}
+
+double GetVarValue(int var)
+{
+    double val = NAN;
+    while(true)
+    {
+        printf(_YELLOW "%c = " _RESET, 'a' + var);
+        int inputN = scanf("%lg", &val);
+        if(inputN == 1)
+            break;
+        printf(_RED "\nIncorrect input, enter double value\n" _RESET);
+        ClearBuf();
+    }
+    ClearBuf();
+    printf("\n");
+    return val;
+}
+
+void ClearBuf()
+{
+    int temp_c = getchar();
+    while(temp_c != '\n')
+        temp_c = getchar();
+    putchar(temp_c);
+}

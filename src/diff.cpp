@@ -42,6 +42,8 @@ Tree_math_t *DiffTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, FILE *
                 case op_ln:     return _MUL(_DIV(_NUM(1.0), _CR), _DR);
                 case op_sin:    return _MUL(_COS(_CR), _DR);
                 case op_cos:    return _MUL(_MUL(_SIN(_CR), _DR), _NUM(-1));
+
+                case op_count:
                 default:
                     printf("Invalid operation %i\n", tree->val.op);
                     return NULL;

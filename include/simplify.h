@@ -4,6 +4,8 @@
 #include <cmath>
 #include "./math_tree.h"
 #include "./phrases.h"
+#include "./latex_func.h"
+#include "./graphviz_func.h"
 
 #define EPSILON 0.00001
 
@@ -16,7 +18,7 @@ struct flags
 };
 
 
-void SimplifyMathTree(Tree_math_t *tree, char *out_raw, char *out_log, int dump_count);
+void SimplifyMathTree(Tree_math_t *tree, char *out_raw = NULL, char *out_log = NULL, int dump_count = 0);
 void SimplifyMathTree_internal(Tree_math_t *tree, Tree_math_t *tree_root, flags *flag, FILE *file);
 void GeneratePhraseToTexFile(Tree_math_t *tree_root, FILE *file, flags *flag);
 
@@ -37,5 +39,8 @@ void PullOut_childVal_toParent(Tree_math_t *parent, Tree_math_t *child);
 bool IsNum(Tree_math_t *tree);
 bool IsEqualNum(Tree_math_t *tree, double x);
 bool IsEqualDouble(double x1, double x2);
+
+double CalculateTreeMath(const Tree_math_t *tree, double *vars, char *out_raw, int dump_count);
+void SubstituteVar(Tree_math_t *tree, double *vars);
 
 #endif 

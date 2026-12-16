@@ -163,6 +163,7 @@ const char *GetTextFormOp(Operations operation)
         OP_LIST(X_MACRO)
         #undef X_MACRO
 
+        case op_count:
         default:
             printf("Invalid operation %i\n", operation);
             return NULL;
@@ -186,7 +187,7 @@ uint64_t Double_to_int(double d)
     return b;
 }
 
-Tree_math_t *CopyMathTree(Tree_math_t *tree)
+Tree_math_t *CopyMathTree(const Tree_math_t *tree)
 {
     if(tree == NULL)
         return NULL;
@@ -233,4 +234,39 @@ void DeleteMathNodeAsRoot(Tree_math_t *node)
         DeleteMathNodeAsRoot(node->right);
 
     free(node);
+}
+
+bool *GetAllVarInMathTree(Tree_math_t *tree)
+{
+    bool *all_letters = (bool *)safe_calloc(Number_Letters, sizeof(bool));
+    GetAllVar_internal(tree, all_letters);
+    return all_letters;
+}
+
+void GetAllVar_internal(Tree_math_t *tree, bool *all_letters)
+{
+    yaissert(all_letters);
+    if(tree == NULL)
+        return;
+
+    if(tree->type == var)
+    {
+        int n = tree->val.var;
+        yaissert(n >= 0)
+        yaissert(n <= Number_Letters);
+
+        all_letters[n] = true;
+    }
+
+    GetAllVar_internal(tree->left, all_letters);
+    GetAllVar_internal(tree->right, all_letters);
+}
+
+int my_isnan(double x)
+{
+    uint64_t bits;
+    memcpy(&bits, &x, sizeof(bits));
+    // экспонента (11 бит) вся 1, мантисса (52 бита) не 0
+    return ((bits & 0x7FF0000000000000ULL) == 0x7FF0000000000000ULL) &&
+           ((bits & 0x000FFFFFFFFFFFFFULL) != 0);
 }

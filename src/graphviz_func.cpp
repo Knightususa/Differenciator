@@ -137,6 +137,7 @@ const char *GetOpName(Operations operation)
         OP_LIST(X_MACRO)
         #undef X_MACRO
 
+        case op_count:
         default:
             printf("Invalid operation in GetOpName%i\n", operation);
             return NULL;
@@ -182,8 +183,6 @@ void CompileDotFile(char *inputFile, char *outputFile)
         "-Tsvg %s "
         "-o %s",
         inputFile, outputFile);
-
-    $(command);
 
     if (len < 0 || (size_t)len >= sizeof(command))
         yaiwarning(0, "Invalid len of command");

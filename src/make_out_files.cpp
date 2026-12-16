@@ -15,13 +15,14 @@ char *GetFileName(const char *in_dir_path)
                 break;
             printf(_RED "Invalid input\n" _RESET);
         }
+        
         char *ext = strstr(file_name, ".txt");
         if(ext == NULL)
         {
             size_t len = strlen(file_name);
             strcpy(file_name + len, ".txt");
         }
-        $(file_name);
+
         FILE *file = fopen(file_name, "r");
         if(file == NULL)
         {
@@ -29,6 +30,7 @@ char *GetFileName(const char *in_dir_path)
             fclose(file);
             free(file_name);
         }
+
         else
             return file_name;       
     }
