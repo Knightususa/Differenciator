@@ -30,6 +30,12 @@
 <img width="1607" height="936" alt="image" src="https://github.com/user-attachments/assets/fa21d8bb-f637-4313-ad9b-f1ac6120a297" />
 <img width="1127" height="741" alt="image" src="https://github.com/user-attachments/assets/29e45297-d203-41d2-a53a-773ad87f85a6" />
 
+### Генерация pdf с пояснениями диффиренцирования и упрощения
+<img width="454" height="559" alt="image" src="https://github.com/user-attachments/assets/f1a5145c-b56c-4b72-ad72-d286353b3230" />
+
+<img width="481" height="433" alt="image" src="https://github.com/user-attachments/assets/07d7d649-8fe8-46a9-b57f-dda7c087b30d" />
+
+
 ### Итоговый HTML-отчёт
 <img width="316" height="593" alt="image" src="https://github.com/user-attachments/assets/38119cbf-1c70-47be-bede-633c7c71cdbc" />
 
